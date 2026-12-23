@@ -10,7 +10,7 @@ import { PORTAL_ENABLED } from "@/lib/feature-flags";
  *
  * The portal (/portal) and admin console (/admin) are a *completely separate*
  * product surface — they have their own top bar + sidebar and must NOT show the
- * marketing navigation or the marketing footer. Everything else (home, pricing,
+ * marketing navigation or the marketing footer. Everything else (home,
  * subjects, auth, legal pages, …) gets the full marketing chrome.
  */
 export default function SiteChrome({ children }: { children: React.ReactNode }) {
@@ -33,8 +33,11 @@ export default function SiteChrome({ children }: { children: React.ReactNode }) 
 
   return (
     <>
+      <a href="#main" className="skip-link">
+        Skip to content
+      </a>
       <Header />
-      <main className="relative">{children}</main>
+      <main id="main">{children}</main>
       <Footer />
     </>
   );

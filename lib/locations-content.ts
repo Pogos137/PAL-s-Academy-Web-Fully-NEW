@@ -1,138 +1,90 @@
-// Single source of truth for the city / location SEO landing pages served at
-// /tutoring/<slug>. Each entry powers one page: hero, local-context section,
-// "why online", a subjects interlink, and a city-specific FAQ (which also feeds
-// the FAQPage structured data).
+import type { QA } from "@/components/sections/FaqList";
+
+// Everything on /tutoring/<city>. Lessons are online, so these pages must say so
+// plainly and never suggest an office, a centre or a tutor who drives over.
 //
-// HONESTY GUARDRAILS (see CLAUDE.md + knowledge base):
-//   • Delivery is 100% ONLINE. In-person is a *future* option,
-//     never implied as available today. "No commute" is a genuine benefit.
-//   • PAL's Academy is pre-launch — NEVER fabricate track record, student
-//     counts, or "trusted by N families in <city>". These pages describe the
-//     service offered to each community, not a history we don't have yet.
-//   • Local facts (school boards, nearby campuses) are public, verifiable, and
-//     deliberately kept to high-confidence items (boards + universities).
-//   • NO DOLLAR FIGURES anywhere. Packages are quoted on the free consultation
-//     so they can be scoped to the student. Cost questions stay (they are
-//     high-intent queries) but answer by explaining the package model and
-//     pointing to a call — never a number.
+// Keep them about tutoring in that city. Nothing about university admissions or other
+// schools' programs.
+//
+// School names were checked in December 2026 against the York Region boards' own
+// pages and Ontario's school listing. Check again before adding one: schools get
+// renamed.
 
-export type LocationFaq = { q: string; a: string };
-export type LocationHighlight = { title: string; body: string };
+export type SchoolList = { board: string; names: string[] };
+export type Area = { name: string; text: string; schools: string };
 
-export type LocationContent = {
-  /** URL slug under /tutoring, e.g. "toronto". */
+export type CityContent = {
   slug: string;
-  /** City name used in headings/breadcrumbs, e.g. "Toronto". */
   city: string;
-  /** Broader region for context, e.g. "York Region". */
-  region: string;
-  /** ≤ ~46 char title segment; buildMetadata appends "· PAL's Academy". */
   metaTitle: string;
-  /** 150–160 char, keyword-forward meta description ending in a CTA. */
   metaDescription: string;
-  /** Eyebrow above the H1. */
-  eyebrow: string;
-  /** The page H1. */
-  h1: string;
-  /** One-paragraph hero intro. */
-  heroIntro: string;
-  /** Public school boards serving the city (high-confidence facts). */
-  boards: string[];
-  /** Nearby post-secondary campuses students commonly aim for. */
-  universities: string[];
-  /** Local-context body paragraphs — the differentiating, non-templated copy. */
-  localBody: string[];
-  /** Three "why online works" highlight cards. */
-  highlights: LocationHighlight[];
-  /** Optional: real neighbourhoods/areas within the city we support, rendered as
-   *  a geo-relevance section. Public geographic facts only — never implies a
-   *  physical location or office in the neighbourhood. */
-  neighbourhoods?: string[];
-  /** City-specific FAQs → visible list + FAQPage schema. */
-  faqs: LocationFaq[];
-  /** Slugs of nearby city pages for internal linking. */
+  intro: string;
+  schoolsIntro: string;
+  schools?: SchoolList[];
+  /** Toronto is grouped by part of the city, since it has over a hundred high schools. */
+  areas?: Area[];
+  notesHeading: string;
+  notes: { title: string; body: string }[];
+  faqs: QA[];
   nearby: string[];
 };
 
-export const locations: LocationContent[] = [
+export const locations: CityContent[] = [
   {
     slug: "toronto",
     city: "Toronto",
-    region: "City of Toronto",
-    metaTitle: "Toronto Tutoring · Grade 9–12 & University",
+    metaTitle: "Tutoring in Toronto, Grade 9 to University",
     metaDescription:
-      "Online 1-on-1 tutoring for Toronto students in Grade 9–12 and first-year university — math, sciences, English & CS, matched to a 90+ tutor. Book a free consultation.",
-    eyebrow: "Online · Toronto · TDSB & TCDSB",
-    h1: "Private tutoring for Toronto students.",
-    heroIntro:
-      "Toronto's top university programs are competitive, and the gap between a B+ and an A often comes down to a few concepts that never quite clicked. We pair Toronto students with a tutor who scored 90+ in their exact course and meet weekly, online, so the work fits around school, transit, and everything else.",
-    boards: [
-      "Toronto District School Board (TDSB)",
-      "Toronto Catholic District School Board (TCDSB)"
-    ],
-    universities: [
-      "University of Toronto (St. George)",
-      "Toronto Metropolitan University",
-      "York University",
-      "University of Toronto Scarborough (UTSC)",
-      "OCAD University"
-    ],
-    localBody: [
-      "Toronto is the most competitive admissions market in the country. Students across the TDSB and TCDSB are aiming at the University of Toronto, Toronto Metropolitan, and out-of-province programs where a single Grade 12 mark in chemistry, calculus, or English can decide an offer. The pressure is real, and it rarely shows up as a knowledge problem — it shows up as a confidence problem.",
-      "We work the actual Ontario curriculum your student is sitting in, by course code, and we keep the same tutor every week so nothing has to be re-explained from scratch. Because sessions run online, a student in Yorkville and a student in Scarborough get the same tutor quality with zero commute — no fighting the 401 or the subway to get to a lesson.",
-      "That reach matters in a city this spread out. We support families from Midtown, Forest Hill and Rosedale to Leaside, Riverdale, the Beaches and High Park, and just as much across North York, Scarborough and Etobicoke. In North York that means students from Willowdale to Don Mills, many with York University close by. In Scarborough it runs from the Bluffs up to Malvern, with U of T Scarborough and Centennial College in the community. In Etobicoke it reaches from the Kingsway out to Rexdale. Wherever your student is, the tutor is matched to the course, not to the postal code.",
-      "The courses that most often decide a Toronto student's options are the Grade 11 and 12 sciences and maths — [SCH4U Chemistry](/subjects/sch4u-chemistry-tutoring), [SPH4U Physics](/subjects/sph4u-physics-tutoring), [MHF4U Advanced Functions](/subjects/advanced-functions-tutoring), and [MCV4U Calculus & Vectors](/subjects/calculus-vectors-tutoring) — alongside ENG4U English, which nearly every program counts. These are exactly the courses our tutors specialise in, each having earned 90+ in the subject they teach.",
-      "We don't promise a letter grade by a date. What we do is find where the understanding actually broke — usually a unit or two before the marks slipped — and rebuild from there, with written lesson notes after each session so parents can see what changed. For most Toronto students, momentum returns within the first few weeks, and a clearer grade picture follows by the end of the reporting term."
-    ],
-    neighbourhoods: [
-      "Yorkville",
-      "Midtown",
-      "The Annex",
-      "Forest Hill",
-      "Rosedale",
-      "Leaside",
-      "Riverdale",
-      "The Beaches",
-      "High Park",
-      "Davisville",
-      "North York",
-      "Willowdale",
-      "Don Mills",
-      "Scarborough",
-      "Malvern",
-      "Etobicoke",
-      "The Kingsway"
-    ],
-    highlights: [
+      "Online tutoring for Toronto students in math, sciences, French and computer science, Grade 9 to first-year university. Call (437) 777-4828.",
+    intro:
+      "Online tutoring for students in every part of Toronto, from Etobicoke to Scarborough. We teach the Ontario high school courses and first-year university math and science, 60 minutes a week.",
+    schoolsIntro:
+      "Lessons follow the outline from your student's own school, public or Catholic. These are some of the schools in each part of the city.",
+    areas: [
       {
-        title: "No commute, ever",
-        body: "Sessions run online from wherever your student studies best. That's an hour of tutoring, not an hour of tutoring plus an hour of Toronto traffic each way."
+        name: "North York",
+        text: "Willowdale, Don Mills, Bayview Village and Bathurst Manor.",
+        schools: "Earl Haig, A.\u00a0Y.\u00a0Jackson, York Mills, Don Mills, William Lyon Mackenzie, Newtonbrook, Victoria Park"
       },
       {
-        title: "The Ontario curriculum, exactly",
-        body: "We tutor by course code — SCH4U, MCV4U, ENG4U and the rest — so the work maps onto what your student's Toronto teacher is actually grading."
+        name: "Scarborough",
+        text: "Agincourt, Malvern, Woburn, West Hill and the Bluffs.",
+        schools: "Agincourt, Albert Campbell, R.\u00a0H.\u00a0King, Woburn, West Hill, Cedarbrae, Birchmount Park"
       },
       {
-        title: "The same tutor every week",
-        body: "One matched tutor who scored 90+ in the course, every session. Consistency is what turns a shaky term into a steady upward line."
+        name: "Etobicoke",
+        text: "The Kingsway, Islington, Mimico, Markland Wood and Rexdale.",
+        schools: "Etobicoke Collegiate, Richview, Martingrove, Silverthorn, Lakeshore, Etobicoke School of the Arts"
+      },
+      {
+        name: "Downtown, Midtown and East York",
+        text: "The Annex, High Park, Riverdale, Leaside, the Beaches and Yonge and Eglinton.",
+        schools: "North Toronto, Northern, Lawrence Park, Leaside, Riverdale, Jarvis, Harbord, Humberside, Malvern Collegiate"
+      }
+    ],
+    notesHeading: "Studying in Toronto",
+    notes: [
+      {
+        title: "Semesters and full-year schools",
+        body: "Some Toronto high schools run on semesters and others teach all eight courses from September to June. A full-year course moves more slowly and has longer gaps between tests, so older units need more review. We plan around whichever one your student has."
+      },
+      {
+        title: "More than one subject",
+        body: "A student who needs help in two subjects gets a tutor for each. We try to put the lessons on different days, so there’s time to do the practice in between."
       }
     ],
     faqs: [
       {
-        q: "Do you offer in-person tutoring in Toronto?",
-        a: "Right now every session runs online, so there's no commute and your student keeps the same tutor each week regardless of traffic or weather. An in-person option in the GTA is something we plan to add as we grow."
+        q: "Are lessons in person anywhere in Toronto?",
+        a: "No, all of our lessons are online. The tutor and student talk over video and write on the same screen, and the time works the same whether you're in Rexdale or Riverdale."
       },
       {
-        q: "Do you tutor students in North York, Scarborough and Etobicoke?",
-        a: "Yes. All three are part of Toronto, and because sessions run live online, a student in Willowdale, Malvern or the Kingsway gets the same tutor quality as one downtown, with no commute. Tutors follow the same TDSB and TCDSB course outlines, and first-year courses at York University and U of T Scarborough are covered too."
+        q: "Do you tutor students at independent schools in Toronto?",
+        a: "Yes. If the school teaches Ontario credits, the course codes and units are the same ones we work with. Tell us if the school uses its own textbook."
       },
       {
-        q: "Which Toronto courses do you cover?",
-        a: "Grade 9 to 12 across the Ontario curriculum: math from MPM2D through MCV4U and MDM4U, SCH4U, SPH4U and SBI4U on the science side, plus English, French and computer science. For students already at U of T, TMU or York, we also tutor first-year science and math."
-      },
-      {
-        q: "What does it cost?",
-        a: "Every family buys a package of sessions in CAD rather than paying by the hour, and the size of the package is what sets the cost: how many sessions your student needs, and whether 1-on-1 or a PAL's Circle group of three or four suits them. Subject never changes the price. We quote it on the free consultation, or call (437) 777-4828."
+        q: "My student commutes an hour each way. Is there still time for this?",
+        a: "One 60-minute lesson a week is usually manageable. Since there's no second trip, it can start soon after they get home."
       }
     ],
     nearby: ["mississauga", "vaughan", "markham"]
@@ -140,279 +92,215 @@ export const locations: LocationContent[] = [
   {
     slug: "mississauga",
     city: "Mississauga",
-    region: "Peel Region",
-    metaTitle: "Mississauga Tutoring · Grade 9–12 & Uni",
+    metaTitle: "Tutoring in Mississauga, Grade 9 to University",
     metaDescription:
-      "Online 1-on-1 tutoring for Mississauga students in Grade 9–12 and first-year university — math, sciences, English & CS, matched to a 90+ tutor. Book a free consultation.",
-    eyebrow: "Online · Mississauga · Peel DSB & DPCDSB",
-    h1: "Private tutoring for Mississauga students.",
-    heroIntro:
-      "From the Peel board's busiest science classes to first-year courses at UTM, Mississauga students carry a heavy academic load. We match your student with a tutor who scored 90+ in their exact course and meet weekly, online, so a strong term doesn't depend on a strong commute.",
-    boards: [
-      "Peel District School Board",
-      "Dufferin-Peel Catholic District School Board"
-    ],
-    universities: [
-      "University of Toronto Mississauga (UTM)",
-      "Sheridan College",
-      "University of Toronto (St. George)"
-    ],
-    localBody: [
-      "Mississauga's Peel and Dufferin-Peel schools are large and fast-moving, and it's easy for a student to fall a step behind in a packed SCH4U or MCV4U class and never quite catch up. With the University of Toronto Mississauga campus on the doorstep, the marks students earn in Grade 11 and 12 matter directly for where they land next.",
-      "We tutor the exact course your student is taking, by code, with the same tutor every week. Sessions are online, so a student near Square One and one out by Meadowvale get identical tutor quality — and parents get an hour of tutoring back instead of spending it driving across the city.",
-      "Because there's no commute, where you live in Mississauga doesn't change the help your student gets. We work with families from Port Credit and Lorne Park to Erin Mills, Churchill Meadows, Streetsville, and Meadowvale — matching the tutor to the course rather than to whichever learning centre happens to be nearby.",
-      "The courses that carry the most weight here are the Grade 11 and 12 sciences and maths — [SCH4U Chemistry](/subjects/sch4u-chemistry-tutoring), [SPH4U Physics](/subjects/sph4u-physics-tutoring), [MHF4U Advanced Functions](/subjects/advanced-functions-tutoring), and [MCV4U Calculus & Vectors](/subjects/calculus-vectors-tutoring) — alongside ENG4U English. For students continuing at UTM, we also support first-year university chemistry, biology, and calculus.",
-      "We won't promise a grade by a date. Instead, the tutor finds the unit where the understanding first slipped and rebuilds from there, sending written notes after each session so you can follow the progress. Most Mississauga families notice steadier confidence within a few weeks and a clearer mark by the end of the term."
-    ],
-    neighbourhoods: [
-      "Port Credit",
-      "Streetsville",
-      "Erin Mills",
-      "Meadowvale",
-      "Lorne Park",
-      "City Centre / Square One",
-      "Churchill Meadows",
-      "Clarkson",
-      "Cooksville"
-    ],
-    highlights: [
+      "Online tutoring for Mississauga students in math, physics, chemistry, biology and French, Grade 9 to first-year university. Call (437) 777-4828.",
+    intro:
+      "Online tutoring for Mississauga students in Grade 9 to 12 and first-year university. One lesson a week, one-on-one or in a group of three or four.",
+    schoolsIntro:
+      "We work from the course outline your student was given at school, in either board. High schools in Mississauga include:",
+    schools: [
       {
-        title: "No commute, ever",
-        body: "Sessions run online from home. No driving to Square One and back, no lost evenings in Mississauga traffic — just the lesson."
+        board: "Peel District School Board",
+        names: [
+          "Applewood Heights", "Cawthra Park", "Clarkson", "Erindale", "Glenforest", "John Fraser", "Lorne Park",
+          "Meadowvale", "Mississauga Secondary", "Port Credit", "Rick Hansen", "Stephen Lewis", "Streetsville",
+          "The Woodlands"
+        ]
       },
       {
-        title: "The Ontario curriculum, exactly",
-        body: "We teach by course code so the work lines up with what your student's Peel or Dufferin-Peel teacher is grading this week."
+        board: "Dufferin-Peel Catholic District School Board",
+        names: [
+          "Ascension of Our Lord", "Father Michael Goetz", "Iona", "John Cabot", "Our Lady of Mount Carmel",
+          "Philip Pocock", "St. Aloysius Gonzaga", "St. Francis Xavier", "St. Joan of Arc", "St. Marcellinus", "St. Martin"
+        ]
+      }
+    ],
+    notesHeading: "How it works in Mississauga",
+    notes: [
+      {
+        title: "One tutor, one time",
+        body: "We match your student with a tutor who teaches their course, and the two of them meet at the same time every week. If an evening gets busy with practices or a shift at work, tell us and we'll look for another slot."
       },
       {
-        title: "The same tutor every week",
-        body: "One matched tutor, 90+ in the subject, every session — the consistency that actually moves a mark."
+        title: "Across the city",
+        body: "Port Credit, Lorne Park, Erin Mills, Streetsville, Meadowvale, Churchill Meadows, Cooksville and Malton are a long way apart by car. Online, they're all the same distance from a tutor."
       }
     ],
     faqs: [
       {
-        q: "Do you offer in-person tutoring in Mississauga?",
-        a: "All sessions are currently online, which means no commute and the same tutor every week. We plan to add an in-person option across the GTA as we grow."
+        q: "Do you have a learning centre in Mississauga we can visit?",
+        a: "No. Lessons are online, so there isn't a centre. If you'd like to talk to someone first, call us."
       },
       {
-        q: "Which Mississauga courses do you cover?",
-        a: "Every Grade 9 to 12 Ontario course in math, the sciences, English, French and computer science, taught in step with Peel and Dufferin-Peel course outlines. For UTM students, we also tutor first-year science and calculus."
+        q: "Do you help with homework, or only with tests?",
+        a: "Both. Most lessons start with that week's homework, since it shows where your student is stuck. In the week before a test we switch to review."
       },
       {
-        q: "What does it cost?",
-        a: "Tutoring is a package of sessions in CAD, not an hourly rate. Its cost comes down to how many sessions your student needs and whether they work 1-on-1 or in a small PAL's Circle, and it is the same whichever subject they take. Call (437) 777-4828 or book the free consultation and we will quote it."
+        q: "Can we change the lesson time during exams?",
+        a: "Yes, as long as we know ahead of time. Send us the exam schedule when it comes out and we'll move lessons around it."
       }
     ],
     nearby: ["toronto", "brampton"]
   },
   {
-    slug: "markham",
-    city: "Markham",
-    region: "York Region",
-    metaTitle: "Markham Tutoring · Grade 9–12 & University",
-    metaDescription:
-      "Online 1-on-1 tutoring for Markham students in Grade 9–12 and first-year university — math, sciences, English & CS, matched to a 90+ tutor. Book a free consultation.",
-    eyebrow: "Online · Markham · YRDSB & YCDSB",
-    h1: "Private tutoring for Markham students.",
-    heroIntro:
-      "Markham is one of the most academically driven communities in the GTA, and the bar students set for themselves is high. We match your student with a tutor who scored 90+ in their exact course and meet weekly, online, to turn that drive into marks that hold under pressure.",
-    boards: [
-      "York Region District School Board (YRDSB)",
-      "York Catholic District School Board"
-    ],
-    universities: [
-      "York University",
-      "University of Toronto",
-      "Seneca Polytechnic"
-    ],
-    localBody: [
-      "Markham students compete hard — for the top marks in YRDSB and York Catholic classrooms, and for spots in the most selective university programs. In that environment, a single weak unit in advanced functions or chemistry can feel like it threatens the whole plan, and the stress can do more damage than the gap itself.",
-      "Our job is to make the hard parts make sense, calmly, with the same tutor every week working the exact Ontario course your student is taking. Sessions are online, so the time goes into learning rather than into driving across Markham — and your student keeps a tutor who actually knows where they are in the course.",
-      "Markham is large, and demand for strong tutoring runs through all of it. Because sessions are online, students in Unionville, Cornell, Berczy Village, Markham Village, Cathedraltown, and Greensborough all get the same 90+ tutor — no drive to a plaza learning centre, no waitlist tied to a single location.",
-      "The courses that decide the most here are the Grade 11 and 12 sciences and maths — [SCH4U Chemistry](/subjects/sch4u-chemistry-tutoring), [SPH4U Physics](/subjects/sph4u-physics-tutoring), [MHF4U Advanced Functions](/subjects/advanced-functions-tutoring), and [MCV4U Calculus & Vectors](/subjects/calculus-vectors-tutoring) — together with ENG4U English. We also support first-year university math and science for students heading to York, U of T, or Seneca.",
-      "We don't trade in grade guarantees. The tutor finds where the understanding actually broke, rebuilds it properly, and sends lesson notes after every session so the progress is visible. For most Markham students, the first thing to return is confidence — and a steadier mark follows it."
-    ],
-    neighbourhoods: [
-      "Unionville",
-      "Cornell",
-      "Markham Village",
-      "Berczy Village",
-      "Cathedraltown",
-      "Greensborough",
-      "Wismer",
-      "Milliken Mills"
-    ],
-    highlights: [
-      {
-        title: "No commute, ever",
-        body: "Sessions run online. In a community where every evening is scheduled, that's a real hour back each week."
-      },
-      {
-        title: "The Ontario curriculum, exactly",
-        body: "We tutor by course code so each session maps onto what your student's YRDSB or York Catholic teacher is grading."
-      },
-      {
-        title: "The same tutor every week",
-        body: "One matched tutor, 90+ in the course — steady, familiar, and building on last week instead of starting over."
-      }
-    ],
-    faqs: [
-      {
-        q: "Do you offer in-person tutoring in Markham?",
-        a: "Sessions are online for now, which keeps quality high with no commute and the same tutor each week. An in-person GTA option is on our roadmap as we grow."
-      },
-      {
-        q: "Which Markham courses do you cover?",
-        a: "The Ontario sequence from Grade 9 to 12, including MHF4U, MCV4U, SCH4U and SPH4U, along with English, French and computer science. We also support first-year math and science for students heading to York, U of T or Seneca."
-      },
-      {
-        q: "What does it cost?",
-        a: "We price by package rather than by the hour, in CAD, and a harder subject never costs more. The total depends on the number of sessions your student needs and on 1-on-1 versus a PAL's Circle group of three or four, which is what the free consultation works out. You can also call (437) 777-4828."
-      }
-    ],
-    nearby: ["toronto", "vaughan"]
-  },
-  {
     slug: "vaughan",
     city: "Vaughan",
-    region: "York Region",
-    metaTitle: "Vaughan Tutoring · Grade 9–12 & University",
+    metaTitle: "Tutoring in Vaughan, Grade 9 to University",
     metaDescription:
-      "Online 1-on-1 tutoring for Vaughan students in Grade 9–12 and first-year university — math, sciences, English & CS, matched to a 90+ tutor. Book a free consultation.",
-    eyebrow: "Online · Vaughan · YRDSB & YCDSB",
-    h1: "Private tutoring for Vaughan students.",
-    heroIntro:
-      "Vaughan families want their students stretched and supported in equal measure. We pair your student with a tutor who scored 90+ in their exact course and meet weekly, online, building real understanding rather than a last-minute cram before each test.",
-    boards: [
-      "York Region District School Board (YRDSB)",
-      "York Catholic District School Board"
-    ],
-    universities: [
-      "York University",
-      "Seneca Polytechnic",
-      "University of Toronto"
-    ],
-    localBody: [
-      "Across Vaughan's YRDSB and York Catholic schools, the courses that decide university offers — advanced functions, calculus, chemistry, biology — move quickly, and a student who misses the foundation of a unit often spends the rest of it guessing. With York University and the wider GTA campuses close by, those Grade 11 and 12 marks carry real weight.",
-      "We slow the hard parts down and rebuild them properly, with the same tutor each week teaching the exact Ontario course your student is taking. Because everything runs online, a student in Woodbridge and one in Maple get the same tutor quality with no commute and no wasted evenings.",
-      "Vaughan is spread across several distinct communities, and online tutoring reaches all of them equally. We work with families in Woodbridge, Maple, Thornhill, Kleinburg, Concord, and Vellore Village — the tutor is chosen for the course your student is in, not for how close they happen to live.",
-      "The heaviest-weighted courses are the Grade 11 and 12 sciences and maths — [SCH4U Chemistry](/subjects/sch4u-chemistry-tutoring), [SPH4U Physics](/subjects/sph4u-physics-tutoring), [MHF4U Advanced Functions](/subjects/advanced-functions-tutoring), and [MCV4U Calculus & Vectors](/subjects/calculus-vectors-tutoring) — plus ENG4U English. First-year university math and science support is there too for students moving on to York or U of T.",
-      "There are no grade guarantees from us — just honest work. The tutor traces the gap back to where it started, rebuilds the foundation, and leaves written notes after each session so you can see what changed. For most Vaughan students, confidence steadies first, and the mark follows."
-    ],
-    neighbourhoods: [
-      "Woodbridge",
-      "Maple",
-      "Thornhill",
-      "Kleinburg",
-      "Concord",
-      "Vellore Village",
-      "Patterson"
-    ],
-    highlights: [
+      "Online tutoring in Vaughan for math, physics, chemistry, biology and French, Grade 9 to university. Woodbridge, Maple, Thornhill. (437) 777-4828.",
+    intro:
+      "We tutor Vaughan students online in math, the sciences, French and computer science, from Grade 9 to first-year university. Lessons are 60 minutes a week, one-on-one or in a small group.",
+    schoolsIntro:
+      "York Region schools teach the same Ontario courses but don't always take the units in the same order. Send us the outline and the last test, and lessons will follow your student's class. High schools in Vaughan:",
+    schools: [
       {
-        title: "No commute, ever",
-        body: "Sessions are online — no driving across Vaughan, no weather days, just the lesson on schedule."
+        board: "York Region District School Board",
+        names: [
+          "Emily Carr", "Hodan Nalayeh", "Maple High School", "Stephen Lewis", "Tommy Douglas", "Westmount Collegiate",
+          "Woodbridge College"
+        ]
       },
       {
-        title: "The Ontario curriculum, exactly",
-        body: "We teach by course code so the work matches what your student's YRDSB or York Catholic teacher is grading."
+        board: "York Catholic District School Board",
+        names: ["Father Bressani", "Holy Cross", "St. Elizabeth", "St. Jean de Brebeuf", "St. Joan of Arc"]
+      }
+    ],
+    notesHeading: "Tutoring that fits a Vaughan week",
+    notes: [
+      {
+        title: "No drive across the city",
+        body: "Kleinburg to Thornhill at five o'clock can take as long as the lesson. Students in Woodbridge, Maple, Concord, Thornhill, Kleinburg and Vellore Village log in from home, and the whole hour goes to the course."
       },
       {
-        title: "The same tutor every week",
-        body: "One matched tutor, 90+ in the subject, every session — consistency that compounds into a steady mark."
+        title: "Grade 12 sciences and math",
+        body: "[SPH4U physics](/subjects/sph4u-physics-tutoring), [SCH4U chemistry](/subjects/sch4u-chemistry-tutoring), [MHF4U](/subjects/advanced-functions-tutoring) and [MCV4U](/subjects/calculus-vectors-tutoring) are often taken in the same year. If two of them are slipping, we'd start with the one that has the next test."
       }
     ],
     faqs: [
       {
-        q: "Do you offer in-person tutoring in Vaughan?",
-        a: "For now all sessions run online, so there's no commute and your student keeps the same tutor weekly. An in-person option across the GTA is planned as we grow."
+        q: "Do tutors come to homes in Vaughan?",
+        a: "No. Every lesson is online, with video and a shared screen that both the tutor and the student write on."
       },
       {
-        q: "Which Vaughan courses do you cover?",
-        a: "All the Grade 9 to 12 Ontario courses in math, chemistry, physics, biology, English, French and computer science, following YRDSB and York Catholic outlines. First-year math and science support carries on for students who go to York or U of T."
+        q: "Can a few friends from the same school learn together?",
+        a: "Yes, if they're in the same grade and the same course. PAL's Circle takes three or four students, so friends from one class make a good group."
       },
       {
-        q: "What does it cost?",
-        a: "Sessions are sold in packages, in CAD, and the subject makes no difference to the price. What changes the total is how many sessions your student needs and whether 1-on-1 or a PAL's Circle is the right format. We quote it on the free consultation, or call (437) 777-4828."
+        q: "Our school just gave back midterm marks. Is it too late in the semester?",
+        a: "Midterm is a sensible time to start. About half the course is still to come, and the midterm shows which earlier units need another look."
       }
     ],
     nearby: ["toronto", "markham", "brampton"]
   },
   {
-    slug: "brampton",
-    city: "Brampton",
-    region: "Peel Region",
-    metaTitle: "Brampton Tutoring · Grade 9–12 & Uni",
+    slug: "markham",
+    city: "Markham",
+    metaTitle: "Tutoring in Markham, Grade 9 to University",
     metaDescription:
-      "Online 1-on-1 tutoring for Brampton students in Grade 9–12 and first-year university — math, sciences, English & CS, matched to a 90+ tutor. Book a free consultation.",
-    eyebrow: "Online · Brampton · Peel DSB & DPCDSB",
-    h1: "Private tutoring for Brampton students.",
-    heroIntro:
-      "Brampton's classrooms are large and the pace is quick, which makes it easy for a capable student to slip a step behind. We match your student with a tutor who scored 90+ in their exact course and meet weekly, online, to close the gap before it widens.",
-    boards: [
-      "Peel District School Board",
-      "Dufferin-Peel Catholic District School Board"
-    ],
-    universities: [
-      "Sheridan College (Davis Campus)",
-      "Algoma University (Brampton)",
-      "University of Toronto Mississauga"
-    ],
-    localBody: [
-      "In Brampton's Peel and Dufferin-Peel schools, science and math classes are often full and fast, and one missed foundation in chemistry or functions can quietly undermine an entire term. For students aiming at competitive university programs, the Grade 11 and 12 marks are what open or close the door.",
-      "We give those students one-on-one attention on the exact course they're taking, with the same tutor every week. Sessions are online, so a student anywhere in Brampton gets the same tutor quality without a commute — and parents reclaim the evenings they'd otherwise spend driving.",
-      "Brampton is one of the fastest-growing cities in the country, and online tutoring keeps up with it everywhere. We work with families from Springdale and Mount Pleasant to Bramalea, Heart Lake, Castlemore, and Credit Valley — matching the tutor to the course rather than to a fixed location.",
-      "The marks that matter most come from the Grade 11 and 12 sciences and maths — [SCH4U Chemistry](/subjects/sch4u-chemistry-tutoring), [SPH4U Physics](/subjects/sph4u-physics-tutoring), [MHF4U Advanced Functions](/subjects/advanced-functions-tutoring), and [MCV4U Calculus & Vectors](/subjects/calculus-vectors-tutoring) — together with ENG4U English. We also support first-year university chemistry, biology, and calculus for students continuing locally or downtown.",
-      "We don't promise a number by a date. The tutor finds where the understanding first broke, rebuilds it patiently, and shares lesson notes after every session so the progress is clear. Most Brampton families see confidence return within a few weeks and a steadier grade by the end of the term."
-    ],
-    neighbourhoods: [
-      "Springdale",
-      "Bramalea",
-      "Mount Pleasant",
-      "Heart Lake",
-      "Castlemore",
-      "Credit Valley",
-      "Fletcher's Meadow",
-      "Sandalwood"
-    ],
-    highlights: [
+      "Online tutoring for Markham students, Grade 9 to first-year university: math, chemistry, physics, biology and French. Call (437) 777-4828.",
+    intro:
+      "Weekly online lessons for Markham students, whether they are catching up on a unit or trying to move a good mark higher. Grade 9 to first-year university, one-on-one or in a small group.",
+    schoolsIntro:
+      "Your student's teacher decides the order of units and how tests are marked, so that's what we work from. High schools in Markham:",
+    schools: [
       {
-        title: "No commute, ever",
-        body: "Sessions run online from home. No driving across Brampton, no lost time — the full hour goes into the lesson."
+        board: "York Region District School Board",
+        names: [
+          "Bill Crothers", "Bill Hogarth", "Bur Oak", "Markham District", "Markville", "Middlefield Collegiate",
+          "Milliken Mills", "Pierre Elliott Trudeau", "Thornlea", "Unionville"
+        ]
       },
       {
-        title: "The Ontario curriculum, exactly",
-        body: "We teach by course code so each session matches what your student's Peel or Dufferin-Peel teacher is grading."
+        board: "York Catholic District School Board",
+        names: ["Father Michael McGivney", "St. Augustine", "St. Brother André", "St. Robert"]
+      }
+    ],
+    notesHeading: "What students come to us for",
+    notes: [
+      {
+        title: "Moving a good mark higher",
+        body: "A student with an 85 needs a different lesson from a student with a 55. We go through the last test line by line and look at where the missing marks went. Usually it's explanations, units and the last part of long questions, and practice can be aimed at those."
       },
       {
-        title: "The same tutor every week",
-        body: "One matched tutor, 90+ in the subject, every session — the steady cadence that actually moves a grade."
+        title: "Fixing one unit",
+        body: "If one unit went badly, we go back to it for a few lessons while keeping up with what the class is doing now. That's easier in October than in January."
       }
     ],
     faqs: [
       {
-        q: "Do you offer in-person tutoring in Brampton?",
-        a: "All sessions are online for now, which means no commute and the same tutor each week. We plan to add an in-person GTA option as we grow."
+        q: "Can you help with a summer school or online credit?",
+        a: "Yes. Summer courses move fast and tests come every few days, so we'd plan on two or three lessons a week."
       },
       {
-        q: "Which Brampton courses do you cover?",
-        a: "Grade 9 to 12 math, chemistry, physics, biology, English, French and computer science, matched to Peel and Dufferin-Peel course outlines. For students continuing at UTM or downtown, we tutor first-year chemistry, biology and calculus as well."
+        q: "Is there somewhere in Markham where lessons take place?",
+        a: "No, we teach online only. Students in Unionville, Cornell, Milliken, Berczy Village and Greensborough all join from home."
       },
       {
-        q: "What does it cost?",
-        a: "You pay for a package of sessions in CAD rather than an hourly rate, priced the same for every subject. The size of the package depends on how many sessions your student needs and whether 1-on-1 or a PAL's Circle group fits better, and we work that out on the free consultation. Call (437) 777-4828 any time."
+        q: "Can my student work ahead of the class?",
+        a: "Yes, once the current unit is solid. Seeing a topic once before the teacher covers it makes the class easier to follow."
+      }
+    ],
+    nearby: ["toronto", "vaughan"]
+  },
+  {
+    slug: "brampton",
+    city: "Brampton",
+    metaTitle: "Tutoring in Brampton, Grade 9 to University",
+    metaDescription:
+      "Online tutoring for Brampton students in math, sciences, French and computer science, Grade 9 to first-year university. Call (437) 777-4828.",
+    intro:
+      "Online tutoring for Brampton students from Grade 9 to first-year university. One tutor and one time each week, working on the course your student is taking now.",
+    schoolsIntro:
+      "We tutor students from the Peel public and Catholic boards. High schools in Brampton include:",
+    schools: [
+      {
+        board: "Peel District School Board",
+        names: [
+          "Bramalea", "Brampton Centennial", "Castlebrooke", "Central Peel", "Chinguacousy", "David Suzuki",
+          "Fletcher's Meadow", "Harold M.\u00a0Brathwaite", "Heart Lake", "Jean Augustine", "Louise Arbour", "North Park",
+          "Sandalwood Heights", "Turner Fenton"
+        ]
+      },
+      {
+        board: "Dufferin-Peel Catholic District School Board",
+        names: [
+          "Cardinal Ambrozic", "Cardinal Leger", "Holy Name of Mary", "St. Augustine", "St. Edmund Campion",
+          "St. Marguerite d'Youville", "St. Roch"
+        ]
+      }
+    ],
+    notesHeading: "Good to know",
+    notes: [
+      {
+        title: "What a student needs at home",
+        body: "A laptop or tablet with a camera and a microphone, a quiet spot, and a way to show written work. A phone propped over the page is fine for that."
+      },
+      {
+        title: "Before the first lesson",
+        body: "Send us the course outline and a photo of the last test. The tutor reads both ahead of time, so the first hour goes to teaching."
+      }
+    ],
+    faqs: [
+      {
+        q: "Do you tutor college-stream courses such as MCT4C or MAP4C?",
+        a: "Call and tell us the code. Most of what we do is university stream, but we'll look for a tutor for any Ontario course."
+      },
+      {
+        q: "Can we meet the tutor in Brampton?",
+        a: "Not in person. Lessons are online, so your student meets the tutor over video from Springdale, Bramalea, Mount Pleasant or anywhere else in the city."
+      },
+      {
+        q: "Two of my children need help. Can they share a tutor?",
+        a: "They can have the same tutor if it's the same subject, but each needs their own lesson. Small groups are for students in the same grade and course."
       }
     ],
     nearby: ["mississauga", "vaughan", "toronto"]
   }
 ];
 
-/** Lookup map by slug for O(1) access in the dynamic route. */
-const bySlug = new Map(locations.map((l) => [l.slug, l]));
-
-export function getLocation(slug: string): LocationContent | undefined {
-  return bySlug.get(slug);
+export function getLocation(slug: string): CityContent | undefined {
+  return locations.find((l) => l.slug === slug);
 }
 
-/** All slugs, for generateStaticParams and the sitemap. */
 export const locationSlugs = locations.map((l) => l.slug);

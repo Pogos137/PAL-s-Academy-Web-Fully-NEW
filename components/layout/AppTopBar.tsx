@@ -16,7 +16,7 @@ export default function AppTopBar({
   label: string;
 }) {
   return (
-    <header className="sticky top-0 z-40 border-b border-ink-100 bg-ivory/90 backdrop-blur-xl">
+    <header className="sticky top-0 z-40 border-b border-ink-100 bg-white">
       <div className="container-luxe flex h-16 items-center justify-between">
         <Link href={home} className="group flex items-center gap-3">
           <Monogram tone="ink" className="h-8 w-8 transition-transform duration-500 group-hover:rotate-[8deg]" />

@@ -2,108 +2,252 @@
 @tailwind components;
 @tailwind utilities;
 
-:root {
-  --font-serif: "Cormorant Garamond", "Playfair Display", Georgia, serif;
-  --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
-  --gold-grad: linear-gradient(135deg, #EFDDA0 0%, #C99A2A 45%, #8A6A1B 100%);
-}
-
-* { -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; }
-html, body { background: #FAF8F4; color: #0C3D32; }
-body { font-family: var(--font-sans); }
-::selection { background: #C99A2A; color: #FAF8F4; }
-
 @layer base {
-  h1, h2, h3, h4, .serif { font-family: var(--font-serif); letter-spacing: -0.015em; }
-  h1 { font-weight: 500; }
-  h2 { font-weight: 500; }
-  a { text-underline-offset: 4px; }
+  html { background: #f7f4ed; color: #262620; -webkit-text-size-adjust: 100%; }
+  body { font-family: var(--font-sans), ui-sans-serif, system-ui, sans-serif; font-size: 1.0625rem; line-height: 1.6; -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; }
+  h1, h2, h3, h4 { font-weight: 700; line-height: 1.12; letter-spacing: -0.008em; text-wrap: balance; }
+  p, li, dd { text-wrap: pretty; }
+  /* Lets a single column be narrower than its longest word, so nothing can push a small
+     phone sideways. Grids that name their own columns override it. */
+  .grid { grid-template-columns: minmax(0, 1fr); }
+  ::selection { background: #a3452b; color: #f7f4ed; }
+  /* Anchors land clear of the sticky header. */
+  :target, [id] { scroll-margin-top: 6rem; }
 }
 
 @layer components {
+  .wrap { @apply mx-auto w-full max-w-[1180px] px-5 sm:px-8; }
+  .section { @apply py-16 sm:py-20 lg:py-24; }
+
+  .h1 { font-size: clamp(2.4rem, 1.45rem + 3.7vw, 4.4rem); line-height: 1.02; letter-spacing: -0.014em; }
+  /* For the longer headings on subject and city pages. */
+  .h1-long { font-size: clamp(2.15rem, 1.4rem + 2.8vw, 3.55rem); line-height: 1.05; letter-spacing: -0.013em; }
+  .h2 { font-size: clamp(1.8rem, 1.4rem + 1.6vw, 2.65rem); line-height: 1.08; letter-spacing: -0.012em; }
+  .h3 { @apply text-xl leading-snug sm:text-[1.375rem]; }
+  .lead { @apply text-lg leading-relaxed sm:text-xl sm:leading-relaxed; }
+
+  .btn {
+    @apply inline-flex min-h-[3.125rem] items-center justify-center gap-2 rounded-[3px] px-6 py-2.5 text-[1.0625rem] font-bold leading-tight transition-colors duration-150 disabled:cursor-not-allowed disabled:opacity-60;
+  }
+  .btn-primary { @apply bg-clay-600 text-paper hover:bg-clay-700; }
+  .btn-outline { @apply border-2 border-ink-800 text-ink-800 hover:bg-ink-800 hover:text-paper; }
+  .btn-sm { @apply min-h-[2.75rem] px-4 py-2 text-base; }
+
+  .link { @apply font-bold underline decoration-clay-600 decoration-2 underline-offset-4 transition-colors hover:text-clay-700; }
+
+  .field {
+    @apply w-full rounded-[3px] border border-ink-400 bg-ivory px-3.5 py-3 text-[1.0625rem] text-ink-800 transition-colors duration-150 placeholder:text-ink-500 hover:border-ink-600 focus:border-ink-800 focus:outline-none focus:ring-2 focus:ring-clay-600;
+  }
+  select.field {
+    appearance: none;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23262620' stroke-width='2'%3E%3Cpath d='M3.5 6l4.5 4.5L12.5 6'/%3E%3C/svg%3E");
+    background-position: right 0.9rem center;
+    background-repeat: no-repeat;
+    background-size: 1rem;
+    padding-right: 2.5rem;
+  }
+  .field-label { @apply mb-1.5 block font-bold; }
+
+  /* Photos lose a little colour so they sit with the paper and charcoal around them. */
+  .photo { object-fit: cover; filter: saturate(0.78) sepia(0.12) contrast(1.02); }
+
+  /* Long-form text on the privacy and terms pages. */
+  .prose-pals { @apply max-w-[68ch] text-ink-700; }
+  .prose-pals > * + * { @apply mt-5; }
+  .prose-pals h2 { @apply mt-12 text-2xl text-ink-800 sm:text-[1.75rem]; }
+  .prose-pals ul { @apply list-disc space-y-2 pl-6 marker:text-clay-600; }
+
+  /* The dots between a course and its code, as on a contents page. The row can wrap
+     inside a box one line high, so a gap too short for it shows nothing at all instead
+     of two stray dots. */
+  .leader { display: flex; flex-wrap: wrap; height: 0.3em; overflow: hidden; }
+  .leader::before { content: ""; width: 0; height: 100%; }
+  .leader::after {
+    content: ""; flex: 1 0 2.25rem; height: 100%;
+    background: radial-gradient(circle at center, currentColor 1.1px, transparent 1.5px) right bottom / 0.5em 0.3em repeat-x;
+  }
+
+  /* The pile of subjects on the homepage. Each book sets its own width, offset and
+     thickness, and the pile rests on the bottom edge of the section it is in. */
+  .book-stack { --unit: clamp(3.1rem, 2.1rem + 2.8vw, 4.5rem); }
+  .book-stack > li { position: relative; }
+  .book-stack > li:focus-within { z-index: 1; }
+  .book {
+    position: relative; display: flex; align-items: center;
+    width: var(--w); height: calc(var(--unit) * var(--h)); margin-left: var(--x);
+    padding: 0 9%; border-radius: 3px;
+    color: var(--title);
+    /* Two raised bands near each end of the spine. */
+    background:
+      linear-gradient(var(--band), var(--band)) 3.6% 0 / 2px 100% no-repeat,
+      linear-gradient(var(--band), var(--band)) 5.2% 0 / 2px 100% no-repeat,
+      linear-gradient(var(--band), var(--band)) 94.8% 0 / 2px 100% no-repeat,
+      linear-gradient(var(--band), var(--band)) 96.4% 0 / 2px 100% no-repeat,
+      var(--cloth);
+    transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  /* The boards of the cover, seen edge on. */
+  .book::before {
+    content: ""; position: absolute; inset: 0; pointer-events: none; border-radius: inherit;
+    border: solid var(--board); border-width: 3px 0;
+  }
+  .book-title { font-weight: 700; font-size: calc(var(--unit) * 0.42); line-height: 1; letter-spacing: -0.005em; white-space: nowrap; }
+  /* The bookmark hangs down the spine of its own book and stops short of the edge, so it
+     looks the same on the first and the last. The span is a window that it slides through. */
+  .book-ribbon { position: absolute; top: 0; right: 14%; width: calc(var(--unit) * 0.34); bottom: calc(var(--unit) * 0.2); overflow: hidden; }
+  .book-ribbon::before {
+    content: ""; position: absolute; inset: 0;
+    background: #a3452b; clip-path: polygon(0 0, 100% 0, 100% 100%, 50% calc(100% - var(--unit) * 0.13), 0 100%);
+    transform: translateY(-101%); transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .book-marked .book-ribbon::before { transform: none; }
+  @media (hover: hover) {
+    .book:hover { transform: translateX(-1.1rem); }
+    /* The book has moved left, so keep hold of the strip it left on the right. Without
+       this, a pointer on that edge would make the book slide back and forth. */
+    .book:hover::after { content: ""; position: absolute; inset: 0 -1.1rem 0 0; }
+  }
+
+  .cloth-math { --cloth: #262620; --title: #f7f4ed; --band: #575043; --board: #1b1b16; }
+  .cloth-chemistry { --cloth: #b9a886; --title: #262620; --band: #8c7d5e; --board: #a0906d; }
+  .cloth-physics { --cloth: #55503f; --title: #f7f4ed; --band: #857d66; --board: #423e30; }
+  .cloth-biology { --cloth: #dccfb3; --title: #262620; --band: #b3a27c; --board: #c6b796; }
+  .cloth-statistics { --cloth: #3a382f; --title: #f7f4ed; --band: #6b6553; --board: #2a2922; }
+  .cloth-cs { --cloth: #8f8064; --title: #1b1b16; --band: #6c5f47; --board: #776a50; }
+  .cloth-french { --cloth: #cbbb99; --title: #262620; --band: #a08f69; --board: #b2a17c; }
+
+  /* A book standing up with its cover towards you. The pages and the back board show
+     along the top and the right side. Sizes inside it follow its width. */
+  .cover {
+    container-type: inline-size;
+    position: relative; aspect-ratio: 3 / 4; border-radius: 2px 4px 4px 2px; color: var(--title); --edge: #cfc4ab;
+    background:
+      linear-gradient(var(--board), var(--board)) 0 0 / 2.4% 100% no-repeat,
+      linear-gradient(var(--band), var(--band)) 9% 0 / 2px 100% no-repeat,
+      var(--cloth);
+    box-shadow:
+      2px -2px 0 0 var(--board),
+      5px -5px 0 -1px #fffdf9, 5px -5px 0 0 var(--edge),
+      8px -8px 0 -1px #fffdf9, 8px -8px 0 0 var(--edge),
+      11px -11px 0 -1px #fffdf9, 11px -11px 0 0 var(--edge),
+      13px -13px 0 0 var(--board);
+  }
+  .cover-label { position: absolute; left: 17%; right: 9%; top: 9%; padding: 5.4cqw 5.4cqw 4.6cqw; background: #f7f4ed; color: #262620; border-radius: 1px; }
+  .cover-title { display: block; font-weight: 700; font-size: 11.8cqw; line-height: 1.02; letter-spacing: -0.01em; }
+  .cover-line { display: block; margin-top: 1.6cqw; font-size: 6.2cqw; line-height: 1.2; }
+  .cover-art { position: absolute; left: 17%; width: 74%; bottom: 8%; overflow: visible; }
+  .cover-art-only { bottom: auto; top: 50%; transform: translateY(-50%); }
+  /* Thinner pages, for covers a couple of centimetres wide. */
+  .cover-small {
+    box-shadow:
+      1px -1px 0 0 var(--board),
+      3px -3px 0 -1px #fffdf9, 3px -3px 0 0 var(--edge),
+      5px -5px 0 -1px #fffdf9, 5px -5px 0 0 var(--edge),
+      6px -6px 0 0 var(--board);
+    transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  @media (hover: hover) { a:hover > .cover-small { transform: translateY(-0.35rem); } }
+  .cover-ribbon {
+    position: absolute; top: calc(100% - 1px); right: 18%; width: 8.5cqw; height: 24cqw;
+    background: #a3452b; clip-path: polygon(0 0, 100% 0, 100% 100%, 50% calc(100% - 0.6rem), 0 100%);
+  }
+
+  /* A book lying open: a dark cover, the edges of the pages underneath, and two pages
+     that curve down into the fold. On a phone it is a single page with a rule across it. */
+  .open-book { position: relative; display: grid; grid-template-columns: minmax(0, 1fr); padding: 0.4rem 0.5rem 0.85rem; background: #262620; border-radius: 4px; }
+  .page {
+    position: relative; background-color: #fffdf9; padding: clamp(1.7rem, 1rem + 2.6vw, 3.5rem);
+    --edge: #cfc4ab;
+  }
+  .page-left { border-bottom: 1px solid #d8ceb9; border-radius: 2px 2px 0 0; }
+  .page-right { box-shadow: 0 3px 0 -1px #fffdf9, 0 3px 0 0 var(--edge), 0 6px 0 -1px #fffdf9, 0 6px 0 0 var(--edge); }
+  .open-book-ribbon {
+    position: absolute; right: 2.4rem; top: 0; width: 1.35rem; height: 3.4rem;
+    background: #a3452b; clip-path: polygon(0 0, 100% 0, 100% 100%, 50% calc(100% - 0.55rem), 0 100%);
+  }
+  @media (max-width: 359px) { .page { padding: 1.4rem 1rem; } }
+  @media (min-width: 768px) {
+    .open-book { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); padding: 0.5rem 1.15rem 0.95rem; }
+    .page-left, .page-right { border: 0; }
+    .page-left {
+      border-radius: 2px 5rem 4rem 2px / 2px 0.7rem 0.5rem 2px;
+      background-image: linear-gradient(to right, transparent calc(100% - 6rem), rgba(38, 38, 32, 0.035) calc(100% - 2.4rem), rgba(38, 38, 32, 0.15));
+      box-shadow:
+        -3px 3px 0 -1px #fffdf9, -3px 3px 0 0 var(--edge),
+        -6px 6px 0 -1px #fffdf9, -6px 6px 0 0 var(--edge),
+        -9px 9px 0 -1px #fffdf9, -9px 9px 0 0 var(--edge);
+    }
+    .page-right {
+      border-radius: 5rem 2px 2px 4rem / 0.7rem 2px 2px 0.5rem;
+      background-image: linear-gradient(to left, transparent calc(100% - 6rem), rgba(38, 38, 32, 0.035) calc(100% - 2.4rem), rgba(38, 38, 32, 0.12));
+      box-shadow:
+        3px 3px 0 -1px #fffdf9, 3px 3px 0 0 var(--edge),
+        6px 6px 0 -1px #fffdf9, 6px 6px 0 0 var(--edge),
+        9px 9px 0 -1px #fffdf9, 9px 9px 0 0 var(--edge);
+    }
+    .open-book-ribbon { right: auto; left: 50%; margin-left: -0.7rem; top: auto; bottom: -3.3rem; height: 4.3rem; }
+  }
+
+  /* Portal and admin console only. See the note in tailwind.config.ts. */
   .container-luxe { @apply mx-auto w-full max-w-7xl px-6 sm:px-8 lg:px-12; }
-
-  /* The nav bar spans the viewport rather than sitting inside the 1280px body
-     column, so the wordmark sits near the left edge and the phone number and
-     consultation button near the right instead of bunching in the middle on a
-     wide display. Capped so the bar does not stretch absurdly on ultrawides. */
-  .container-header { @apply mx-auto w-full max-w-[1920px] px-6 sm:px-8 lg:px-10 xl:px-16; }
-
-  .eyebrow {
-    @apply inline-flex items-center gap-2 text-[11px] uppercase tracking-wider2 font-medium text-gold-400;
-  }
-  .eyebrow::before { content: ""; @apply inline-block h-px w-6 bg-gold-400/70; }
-
-  .btn { @apply inline-flex items-center justify-center gap-2 rounded-full px-6 py-3 text-sm font-medium transition-all duration-300 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold-400; }
-  .btn-gold {
-    background: var(--gold-grad);
-    @apply text-ink-800 shadow-luxe hover:shadow-xl hover:-translate-y-0.5;
-  }
-  .btn-ink { @apply bg-ink-800 text-ivory hover:bg-ink-700; }
-  .btn-ghost { @apply border border-ink-200 text-ink-700 hover:border-gold-300 hover:text-ink-900; }
-  .btn-ghost-dark { @apply border border-ivory/20 text-ivory hover:border-gold-300 hover:bg-ivory/5; }
-
-  .card-luxe {
-    @apply relative rounded-2xl border border-ink-100 bg-ivory-50 p-8 transition-all duration-500 hover:border-gold-300 hover:shadow-luxe;
-  }
-  .card-dark {
-    @apply relative rounded-2xl border border-ivory/10 bg-ink-700/50 backdrop-blur-sm p-8 transition-all duration-500 hover:border-gold-300/40;
-  }
-
-  .display {
-    font-family: var(--font-serif);
-    @apply leading-[1.04] tracking-tightish;
-  }
-
-  .input-luxe {
-    @apply w-full rounded-xl border border-ink-200 bg-white px-4 py-3 text-sm text-ink-800 outline-none transition-colors duration-200 placeholder:text-ink-300 focus:border-gold-400 focus:ring-2 focus:ring-gold-200;
-  }
-  .input-dark {
-    @apply w-full rounded-xl border border-ivory/15 bg-ink-700/40 px-4 py-3 text-sm text-ivory outline-none transition-colors duration-200 placeholder:text-ink-300 focus:border-gold-400 focus:ring-2 focus:ring-gold-400/30;
-  }
-
-  .gold-rule {
-    @apply h-px w-16 bg-gradient-to-r from-transparent via-gold-400 to-transparent;
-  }
-
-  .lux-divider {
-    @apply flex items-center justify-center gap-3 text-gold-400;
-  }
-  .lux-divider::before,
-  .lux-divider::after { content: ""; @apply h-px w-12 bg-gold-400/50; }
+  .eyebrow { @apply inline-flex items-center gap-2 text-sm font-bold text-clay-700; }
+  .btn-gold { @apply bg-clay-600 text-paper hover:bg-clay-700; }
+  .btn-ink { @apply bg-ink-800 text-paper hover:bg-ink-700; }
+  .btn-ghost { @apply border border-ink-300 text-ink-800 hover:border-ink-800; }
+  .btn-ghost-dark { @apply border border-white/40 text-white hover:border-white; }
+  .card-luxe { @apply relative rounded border border-ink-200 bg-ivory p-8; }
+  .card-dark { @apply relative rounded border border-white/15 bg-ink-700 p-8; }
+  .display { @apply font-bold leading-[1.08] tracking-tightish; }
+  .input-luxe { @apply field text-sm; }
+  .input-dark { @apply w-full rounded border border-white/25 bg-ink-700 px-4 py-3 text-sm text-white placeholder:text-ink-300 focus:border-clay-300 focus:outline-none focus:ring-2 focus:ring-clay-300; }
+  .gold-rule { @apply h-px w-16 bg-clay-600; }
 }
-
-/* Accessibility — keyboard focus visibility (WCAG 2.4.7) and skip link (WCAG 2.4.1).
-   Kept unlayered so the focus ring reliably wins over any @layer component reset.
-   :focus-visible shows the ring for keyboard users only, not on mouse click. */
-:focus-visible {
-  outline: 2px solid #114E40; /* ink-700 */
-  outline-offset: 2px;
-}
-
-.skip-link {
-  position: absolute;
-  left: 0.5rem;
-  top: -120px;
-  z-index: 9999;
-  border-radius: 0 0 4px 4px;
-  background: #114E40; /* ink-700 */
-  color: #fff;
-  padding: 0.5rem 1rem;
-  font-size: 14px;
-  text-decoration: none;
-  transition: top 0.15s ease;
-}
-.skip-link:focus { top: 0; }
 
 @layer utilities {
   .text-balance { text-wrap: balance; }
-  .bg-noise { background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85'/%3E%3CfeColorMatrix values='0 0 0 0 0.04 0 0 0 0 0.07 0 0 0 0 0.12 0 0 0 0.18 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"); }
+  .bg-hero { @apply bg-ink-800; }
+  .bg-noise, .bg-radial-gold { background-image: none; }
   .scrollbar-hide { scrollbar-width: none; -ms-overflow-style: none; }
   .scrollbar-hide::-webkit-scrollbar { display: none; }
+
+  /* A bookmark ribbon: straight sides and a notch cut into the foot. */
+  .ribbon { clip-path: polygon(0 0, 100% 0, 100% 100%, 50% calc(100% - 0.42em), 0 100%); }
+
+  /* Phone links: `tel:` only does something on a device that can make calls, so a
+     computer gets a link to the contact page in its place. See PhoneLink. */
+  @media (hover: hover) and (pointer: fine) {
+    .on-phone { display: none !important; }
+  }
+  @media not all and (hover: hover) and (pointer: fine) {
+    .on-computer { display: none !important; }
+  }
 }
 
-/* Smooth page transitions */
+/* Keyboard focus (WCAG 2.4.7). Unlayered so nothing in a layer can remove it. */
+:focus-visible { outline: 3px solid #a3452b; outline-offset: 3px; border-radius: 2px; }
+.on-dark :focus-visible { outline-color: #e0a78e; }
+
+/* First stop for keyboard users: jump past the menu (WCAG 2.4.1). */
+.skip-link {
+  position: absolute; left: 0.75rem; top: -120px; z-index: 60;
+  background: #262620; color: #f7f4ed;
+  padding: 0.65rem 1rem; font-weight: 700; text-decoration: none;
+}
+.skip-link:focus { top: 0; }
+
+/* Stacked fractions and roots in the worked questions. */
+.frac { display: inline-flex; flex-direction: column; vertical-align: middle; text-align: center; line-height: 1.15; margin: 0 0.15em; }
+.frac > span:first-child { border-bottom: 1.5px solid currentColor; padding: 0 0.25em 0.1em; }
+.frac > span:last-child { padding: 0.1em 0.25em 0; }
+.root { display: inline-flex; align-items: stretch; }
+.root > span:last-child { border-top: 1.5px solid currentColor; padding: 0.02em 0.15em 0; }
+
 @media (prefers-reduced-motion: no-preference) {
   html { scroll-behavior: smooth; }
+  /* The books settle into place from the bottom up. They only move, so they are never hidden. */
+  .book-stack > li { animation: settle 0.5s cubic-bezier(0.22, 1, 0.36, 1) both; animation-delay: calc(var(--i) * 45ms); }
+  @keyframes settle { from { transform: translateY(calc(var(--i) * -0.22rem - 0.3rem)); } to { transform: none; } }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.01ms !important; animation-delay: 0s !important; transition-duration: 0.01ms !important; }
 }

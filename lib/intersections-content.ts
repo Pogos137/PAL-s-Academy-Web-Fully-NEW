@@ -1,433 +1,482 @@
-// Single source of truth for the city × subject intersection landing pages
-// served at /tutoring/<city>/<subject> (e.g. /tutoring/toronto/chemistry).
-// These are the highest-intent SEO targets — "chemistry tutor Toronto",
-// "MHF4U tutor Mississauga" — matching purchase-intent queries exactly.
-//
-// IMPORTANT: this is a *curated allowlist*, NOT every city × subject combination.
-// Generating all 8×8 pairs would create thin, near-duplicate doorway pages that
-// Google penalises. Each entry below is a high-value pair with HAND-WRITTEN,
-// unique intro, "choosing a tutor", "why it matters" and FAQ copy. Only the
-// school boards and universities are pulled from locations-content. Measure
-// before shipping a new entry: at least ~65% of a page's body text should
-// appear on no other page. The pages Google declined to index sat at 38–53%.
-//
-// HONESTY GUARDRAILS (see CLAUDE.md): online-only delivery,
-// pre-launch (no fabricated track record), and NO DOLLAR FIGURES — packages are
-// quoted on the free consultation so they can be scoped to the student. Cost
-// questions stay (high-intent queries) but answer by explaining the package
-// model and pointing to a call.
+import type { ExampleFigure } from "@/components/figures/examples";
+import type { QA } from "@/components/sections/FaqList";
+import type { SubjectKey } from "@/lib/courses";
+import type { WorkedQuestion } from "@/lib/worked-questions";
 
-export type IntersectionFaq = { q: string; a: string };
-export type IntersectionCriterion = { title: string; body: string };
+// /tutoring/<city>/<subject>. Only pairs that people actually search for get a page.
+//
+// Search engines skip pages that reprint one another, so everything here is written
+// for this page alone, including the worked example, and at least 65% of the text has
+// to be found nowhere else on the site. Keep it about our lessons. Nothing about
+// university admissions, program requirements or other schools' rules.
 
 export type Intersection = {
-  /** City slug — must match a LocationContent.slug in locations-content.ts. */
   citySlug: string;
-  /** Short subject URL segment, e.g. "chemistry" (NOT the subject-page slug). */
+  city: string;
+  /** Last part of the URL. */
   subject: string;
-  /** Subject-page slug — must match a SubjectContent.slug in subjects-content.ts. */
+  /** The matching page under /subjects. */
   subjectSlug: string;
-  /** ≤ ~52 char title segment; buildMetadata appends "· PAL's Academy". */
+  subjectName: string;
+  /** Which book from the homepage pile this page belongs to. */
+  book: SubjectKey;
   metaTitle: string;
-  /** 150–160 char, keyword-forward meta description ending in a CTA. */
   metaDescription: string;
-  /** The page H1. */
-  h1: string;
-  /** Two hand-written hero/intro paragraphs unique to this city × subject. */
-  intro: string[];
-  /** Three "choosing a tutor" cards, written for this subject in this city.
-   *  Never reuse the subject page's topics or "why" copy here: when these pages
-   *  reprinted it, Google crawled them as near-copies of /subjects/<subject>
-   *  and left them out of the index (GSC, Oct 2026). */
-  criteria: IntersectionCriterion[];
-  /** H2 for the "why it matters" section. */
-  localTitle: string;
-  /** Where the course leads for students in this city. May contain inline
-   *  [label](/path) or [label](https://…) links. */
-  localBody: string[];
-  /** Intersection-specific FAQs → visible list + FAQPage schema. */
-  faqs: IntersectionFaq[];
+  /** Defaults to "<Subject> tutoring in <City>". */
+  h1?: string;
+  intro: string;
+  question: WorkedQuestion;
+  figure: ExampleFigure;
+  localHeading: string;
+  local: string[];
+  faqs: QA[];
 };
 
 export const intersections: Intersection[] = [
   {
     citySlug: "toronto",
+    city: "Toronto",
     subject: "chemistry",
     subjectSlug: "chemistry-tutoring",
-    metaTitle: "Chemistry Tutoring Toronto | SCH4U & SCH3U",
+    subjectName: "Chemistry",
+    book: "chemistry",
+    metaTitle: "Chemistry Tutor in Toronto | SCH3U and SCH4U",
     metaDescription:
-      "Chemistry tutoring for Toronto students: SCH3U, SCH4U and first-year university chemistry, 1-on-1 online with a tutor who scored 90+. Book a free consultation.",
-    h1: "Chemistry tutoring for Toronto students.",
-    intro: [
-      "In Toronto's competitive university race, SCH4U chemistry is one of the marks that decides offers in life sciences, health, and engineering. We pair Toronto students with a chemistry tutor who scored 90+ in the exact course — SCH3U, SCH4U, or first-year university chemistry — and meet weekly online, so the help fits around school and transit instead of adding another commute.",
-      "Sessions run live online with a shared whiteboard, so a student in Etobicoke and one downtown get the same tutor quality. We work the Ontario curriculum by course code, in the same order your student's TDSB or TCDSB teacher does — the mole, equilibrium, organic — so tutoring reinforces class rather than competing with it."
-    ],
-    criteria: [
-      {
-        title: "Their SCH4U mark, not a subject list",
-        body: "Plenty of tutors list chemistry among half a dozen subjects. Ask which chemistry courses they took and what they earned in SCH4U itself. Every tutor we match scored 90+ in the exact course they teach, so organic and electrochemistry are familiar ground rather than a refresher."
-      },
-      {
-        title: "Your teacher's unit order",
-        body: "The Ontario curriculum sets SCH4U's five units but not the order they are taught in, so TDSB and TCDSB classes often run them differently. A good tutor asks for the course outline and works in step with it, so sessions land the week before a unit test, not the week after."
-      },
-      {
-        title: "A check on Grade 11 first",
-        body: "Most SCH4U trouble starts in SCH3U, with a mole or stoichiometry idea that never fully landed. A tutor who goes straight to equilibrium ends up patching symptoms. Ours spend the first sessions finding where the foundation actually broke, then build forward from there."
-      }
-    ],
-    localTitle: "Where SCH4U leads for Toronto students.",
-    localBody: [
-      "SCH4U is a required or recommended course for many life-science, health and engineering programs at the University of Toronto, Toronto Metropolitan University and York, which is why one chemistry credit can carry more weight than it looks. Requirements differ by program and change between admission cycles, so confirm the current list on [Ontario Universities' Info](https://www.ontariouniversitiesinfo.ca/) before planning around it.",
-      "For students already at U of T, TMU or York, first-year chemistry moves faster and assumes SCH4U is solid, and we tutor that step too. If your student is still choosing between the Grade 12 sciences, our comparison of [SCH4U, SPH4U and SBI4U](/blog/sch4u-vs-sph4u-which-is-harder) lays out how they differ, and the [SCH4U course page](/subjects/sch4u-chemistry-tutoring) walks through each unit."
+      "Chemistry tutoring for Toronto students in SCH3U, SCH4U and first-year university. Online lessons, one-on-one or in a small group. Call (437) 777-4828.",
+    intro:
+      "Chemistry lessons for Toronto students in Grade 11, Grade 12 and first-year university. Lessons are online, one-on-one or in a group of three or four from the same course.",
+    question: {
+      course: "SCH4U",
+      topic: "Hess's law",
+      question:
+        "Burning carbon to CO₂ releases 393.5 kJ/mol. Burning CO to CO₂ releases 283.0 kJ/mol. What is the enthalpy change when carbon burns only as far as CO?",
+      steps: [
+        {
+          math: "C + O_{2} → CO_{2}   −393.5 kJ",
+          text: "Keep this one as it is. Carbon is on the left, where the target equation needs it."
+        },
+        {
+          math: "CO_{2} → CO + @f{1}{2}O_{2}   +283.0 kJ",
+          text: "Reverse the second equation to put CO on the right. Reversing changes the sign."
+        },
+        {
+          math: "C + @f{1}{2}O_{2} → CO",
+          text: "Add the two. The CO₂ cancels, and so does half of the O₂."
+        },
+        { math: "Δ*H* = −393.5 + 283.0 = −110.5 kJ", text: "The enthalpies add the same way the equations did." }
+      ],
+      answer: "−110.5 kJ for each mole of CO",
+      watch:
+        "Reversing the equation and leaving the sign alone. That gives −676.5 kJ, which is more heat than carbon gives off when it burns completely, so it can't be right."
+    },
+    figure: "EnergyLevels",
+    localHeading: "How a chemistry lesson runs",
+    local: [
+      "We start with the questions your student couldn’t finish that week. The tutor solves one, then your student does the next while the tutor watches. The slip is usually in a step nobody would think to mention, like a charge copied wrong or a mole ratio upside down.",
+      "Then we move to what the class is covering, and the last ten minutes go to something older. Naming and mole calculations fade quickly, and both come back on the final exam.",
+      "The order of units depends on the school, so we follow your student’s own outline. All five Grade 12 units are on the [SCH4U page](/subjects/sch4u-chemistry-tutoring), and Grade 11 is covered under [chemistry](/subjects/chemistry-tutoring)."
     ],
     faqs: [
       {
-        q: "Do you tutor SCH4U and SCH3U chemistry in Toronto?",
-        a: "Yes — both Grade 11 (SCH3U) and Grade 12 (SCH4U) Ontario chemistry, plus first-year university chemistry. Sessions are online, so we cover every Toronto neighbourhood from North York to the Beaches."
+        q: "The chemistry test is next week. Can you help in time?",
+        a: "Call today and we'll tell you whether we can place a tutor before then. If we can, the lessons go straight to the test topics."
       },
       {
-        q: "Is online chemistry tutoring effective for Toronto students?",
-        a: "Very. A shared digital whiteboard lets the tutor and student work problems together in real time, and going online means we match your student to the best chemistry tutor for their course rather than whoever's nearby — with no commute across the city."
+        q: "Is there a chemistry group my student could join?",
+        a: "PAL's Circle puts three or four students from the same chemistry course together with one tutor. Tell us the course and we'll let you know whether a group is starting."
       },
       {
-        q: "How much does chemistry tutoring in Toronto cost?",
-        a: "Chemistry costs the same as every other subject we teach. Tutoring is sold as a package of sessions, in CAD, rather than by the hour, and the total depends on how many sessions your student needs and whether 1-on-1 or a small-group PAL's Circle suits them. We quote it on the free consultation, or call (437) 777-4828 and we will walk you through it."
-      },
-      {
-        q: "I searched for a chemistry tutor near me — do you cover my area of Toronto?",
-        a: "Yes. Because sessions run live online, \"near me\" stops being a constraint — we tutor students in every Toronto neighbourhood, from Etobicoke and North York to Scarborough, the Beaches and downtown, with no travel fee and no commute. It also means your student is matched to the best chemistry tutor for their course rather than whoever happens to live a few streets away."
-      },
-      {
-        q: "SCH4U or SPH4U — which should we get help with first?",
-        a: "If both marks are slipping, start with the one that is a prerequisite for the program your student is applying to, then the one where the gap runs deeper. They fail differently: chemistry usually breaks because a concept a unit or two back never landed, while physics usually breaks on process rather than knowledge. Our guide on whether SCH4U or SPH4U is harder walks through both, and the consultation is where we look at your student\'s actual marks and say which to tackle first."
+        q: "Do you cover the chemistry unit in Grade 9 and 10 science?",
+        a: "Yes. In SNC1W that's elements, compounds and the atom. In SNC2D it's chemical reactions, which is a good time to learn naming before Grade 11 depends on it."
       }
     ]
   },
   {
     citySlug: "toronto",
+    city: "Toronto",
     subject: "physics",
     subjectSlug: "physics-tutoring",
-    metaTitle: "Physics Tutoring Toronto | SPH4U & SPH3U",
+    subjectName: "Physics",
+    book: "physics",
+    metaTitle: "Physics Tutoring in Toronto | SPH3U, SPH4U",
     metaDescription:
-      "Physics tutoring for Toronto students: SPH3U, SPH4U and first-year university physics, 1-on-1 online with a tutor who scored 90+. Book a free consultation.",
-    h1: "Physics tutoring for Toronto students.",
-    intro: [
-      "SPH4U is one of the courses Toronto's engineering and physical-science programs watch most closely — and one where students most often mistake memorizing formulas for understanding. We match Toronto students with a physics tutor who earned 90+ in the course and teaches the reasoning behind the equations, weekly and online.",
-      "Because sessions run online, your student keeps the same tutor every week regardless of where in the city you are or what the weather's doing. We follow the TDSB or TCDSB sequence by course code — kinematics, dynamics, fields, waves — so the work lines up with exactly what's being graded."
-    ],
-    criteria: [
-      {
-        title: "Diagrams before formulas",
-        body: "Watch how a tutor starts a problem. If the first move is reaching for the formula sheet, that is the same habit costing your student marks. Ours start with the picture and the principle, then the math, which is what unfamiliar SPH4U test questions are designed to reward."
-      },
-      {
-        title: "Math that is current",
-        body: "SPH4U leans on Grade 11 and 12 math constantly: trigonometry in two-dimensional dynamics, vectors, rearranging equations under time pressure. A physics tutor should catch an algebra slip as quickly as a physics one, because on a test they cost the same marks."
-      },
-      {
-        title: "One slot, every week",
-        body: "Between school, practices and the TTC, Toronto weeks fill up fast. Physics improves by repeating the same reasoning until it is automatic, so look for a tutor who holds one fixed weekly slot rather than fitting your student in when there is room."
-      }
-    ],
-    localTitle: "Where SPH4U leads for Toronto students.",
-    localBody: [
-      "Engineering and physical-science programs at U of T, TMU and York commonly list SPH4U as a required course, often alongside MCV4U and SCH4U in the same application. Because those programs compare applicants on their required courses, a physics mark is rarely just one mark. Check each program's current requirements on [Ontario Universities' Info](https://www.ontariouniversitiesinfo.ca/), since they change between cycles.",
-      "SPH4U marks are rarely lost evenly across the course. They tend to go in the fields unit or when momentum turns two-dimensional, and the [SPH4U course page](/subjects/sph4u-physics-tutoring) covers how we work through both. For study habits, our [SPH4U study guide](/blog/sph4u-physics-study-guide) explains the picture, principle, math method, and first-year physics students at U of T, TMU and York get the same approach."
+      "Physics tutoring and small physics classes for Toronto students in SPH3U, SPH4U and first-year university. Online, 60 minutes a week. (437) 777-4828.",
+    intro:
+      "Physics lessons for Toronto students in SPH3U, SPH4U and first-year university. We teach online, one-on-one or as a small physics class of three or four students.",
+    question: {
+      course: "SPH4U",
+      topic: "a collision in two dimensions",
+      question:
+        "A 1500 kg car heading east at 20 m/s hits a 2000 kg van heading north at 15 m/s, and they lock together. What is their velocity right after the collision?",
+      steps: [
+        {
+          math: "*p*_{E} = 1500 × 20 = 30 000 kg·m/s",
+          text: "Momentum is conserved in each direction on its own. Only the car is moving east."
+        },
+        { math: "*p*_{N} = 2000 × 15 = 30 000 kg·m/s", text: "Only the van is moving north." },
+        {
+          math: "*p* = @r{30 000^{2} + 30 000^{2}} = 42 400 kg·m/s",
+          text: "The two are at right angles, so combine them with the Pythagorean theorem."
+        },
+        { math: "*v* = @f{42 400}{3500} = 12 m/s", text: "After the crash there is one object with a mass of 3500 kg." },
+        {
+          math: "tan *θ* = @f{30 000}{30 000},  *θ* = 45°",
+          text: "The direction comes from the two parts of the momentum."
+        }
+      ],
+      answer: "12 m/s, 45° north of east",
+      watch:
+        "Combining the speeds, 20 and 15, when it's the momenta that add. Energy won't work here either, because some of it goes into bending metal."
+    },
+    figure: "Collision",
+    localHeading: "A physics class or a private lesson",
+    local: [
+      "In a PAL’s Circle physics class, everyone works on the same problem, compares diagrams and then finds out whose answer holds up. Seeing someone else’s wrong diagram is a good way to stop drawing it yourself.",
+      "A private lesson is more direct. The tutor picks questions from the unit your student is on, watches how they set each one up, and steps in only when the work goes off track. If your student is more than one unit behind, start here and join a class later.",
+      "The [SPH4U page](/subjects/sph4u-physics-tutoring) goes through the Grade 12 units, and the [physics page](/subjects/physics-tutoring) covers Grade 11."
     ],
     faqs: [
       {
-        q: "Do you tutor SPH4U and SPH3U physics in Toronto?",
-        a: "Yes — Grade 11 (SPH3U) and Grade 12 (SPH4U) Ontario physics, plus first-year university physics for U of T, TMU and York students. All sessions are online across the GTA."
+        q: "Do you run physics classes in Toronto, or only private lessons?",
+        a: "Both, online. PAL's Circle is three or four students in the same physics course with one tutor, which is close to a small class. Private lessons suit a student who has fallen behind."
       },
       {
-        q: "My Toronto student understands class but freezes on physics tests — can you help?",
-        a: "That's usually a reasoning-and-process gap, not a knowledge gap. Our tutors coach the habit of drawing the diagram, choosing the principle, then doing the math — which is exactly what unfamiliar test problems demand."
-      },
-      {
-        q: "What does physics tutoring in Toronto cost?",
-        a: "The same as any other subject: physics is not priced higher for being hard. You buy a package of sessions in CAD rather than paying by the hour, and the total depends on how many sessions your student needs and whether they work 1-on-1 or in a PAL's Circle group of three or four. We quote it on the free consultation, or call (437) 777-4828."
-      },
-      {
-        q: "I searched for a physics tutor near me — do you cover my part of Toronto?",
-        a: "Yes. Sessions are live online, so we tutor students across every Toronto neighbourhood — Etobicoke, North York, Scarborough, East York, downtown — with no travel fee and no commute for either side. Being online is also why we can match your student to a tutor who scored 90+ in SPH4U specifically, rather than the closest available tutor."
-      },
-      {
-        q: "SPH4U or SCH4U — which is harder, and which should we tutor first?",
-        a: "Neither is universally harder; they punish different weaknesses. SPH4U tends to expose a shaky habit of reasoning — students reach for a formula before identifying the principle — while SCH4U tends to expose a concept that never fully landed a unit or two earlier. Start with whichever is a prerequisite for the program your student wants. Our SCH4U vs SPH4U guide compares them properly, and we will look at the real marks with you on the consultation."
+        q: "My student follows the lesson and then freezes on the test. Why?",
+        a: "Homework questions come at the end of a section, so the student already knows which equation to use. A test takes that hint away. We practise with questions pulled from different units so the choosing gets practised too."
       }
     ]
   },
   {
     citySlug: "toronto",
+    city: "Toronto",
     subject: "math",
     subjectSlug: "math-tutoring",
-    metaTitle: "Math Tutoring Toronto | MHF4U, MCV4U & More",
+    subjectName: "Math",
+    book: "math",
+    metaTitle: "Math Tutor in Toronto | Grade 9 to University",
     metaDescription:
-      "Math tutoring for Toronto students: MCR3U, MHF4U, MCV4U, MDM4U and first-year calculus, 1-on-1 online with a tutor who scored 90+. Book a free consultation.",
-    h1: "Math tutoring for Toronto students.",
-    intro: [
-      "From MCR3U Functions through MHF4U Advanced Functions and MCV4U Calculus & Vectors, the Grade 11 and 12 math courses gate most of Toronto's competitive STEM and commerce programs. We match students with a math tutor who scored 90+ in their exact course and meet weekly online to keep small gaps from compounding.",
-      "Math is where a missed foundation hurts most, because every unit builds on the last. Our tutors work the Ontario curriculum by course code and rebuild the foundation — clean algebra, function sense, confident problem-solving — so a shaky term turns into a steady upward line. Sessions are online, no commute required."
-    ],
-    criteria: [
-      {
-        title: "Matched to the course code",
-        body: "MHF4U, MCV4U and MDM4U are three different courses that test different skills, and being strong in one says little about the others. Ask the tutor which of them they took and what they earned. We match on the exact code, with a tutor who scored 90+ in it."
-      },
-      {
-        title: "Algebra checked early",
-        body: "Most senior math trouble is really algebra trouble that surfaces in a new unit: factoring, exponent laws, rearranging. A tutor who only teaches the current unit keeps patching the same leak. Ours test the algebra early and rebuild it alongside the course."
-      },
-      {
-        title: "Work from a blank page",
-        body: "Following a worked example and producing one are different skills, and tests only measure the second. Expect sessions where your student does the writing and the tutor asks the questions, not an hour of watching someone else solve problems."
-      }
-    ],
-    localTitle: "Where senior math leads for Toronto students.",
-    localBody: [
-      "At U of T, TMU and York, business, computer science and engineering programs, along with many science programs, ask for MHF4U, MCV4U or both. The Ontario curriculum also requires MHF4U to be taken before or alongside MCV4U, so a shaky Advanced Functions term tends to follow a student straight into calculus. [Ontario Universities' Info](https://www.ontariouniversitiesinfo.ca/) lists what each program currently asks for.",
-      "If your student is deciding how to sequence the two, our guide to [MHF4U vs MCV4U](/blog/mhf4u-vs-mcv4u-which-is-harder) explains how they connect. Course-level detail lives on the [MHF4U](/subjects/advanced-functions-tutoring), [MCV4U](/subjects/calculus-vectors-tutoring) and [MDM4U](/subjects/data-management-tutoring) pages, and first-year calculus and linear algebra students at Toronto's universities get the same approach."
+      "Math tutoring for Toronto students: MTH1W, MPM2D, MCR3U, MHF4U, MCV4U and first-year calculus. Online, one-on-one or small group. (437) 777-4828.",
+    intro:
+      "Math lessons for Toronto students from Grade 9 through MHF4U and MCV4U, and for first-year calculus, linear algebra and statistics.",
+    question: {
+      course: "MHF4U",
+      topic: "a trig identity",
+      question: "Prove that `@f{sin 2*x*}{1 + cos 2*x*} = tan *x*`.",
+      steps: [
+        { math: "@f{sin 2*x*}{1 + cos 2*x*}", text: "Start with the more complicated side, and leave the other side alone." },
+        {
+          math: "= @f{2 sin *x* cos *x*}{1 + (2 cos^{2} *x* − 1)}",
+          text: "Replace both double angles. There are three ways to write `cos 2*x*`, and this one gets rid of the 1."
+        },
+        { math: "= @f{2 sin *x* cos *x*}{2 cos^{2} *x*}", text: "The 1 and the −1 cancel." },
+        { math: "= @f{sin *x*}{cos *x*} = tan *x*", text: "Divide the top and bottom by `2 cos *x*`." }
+      ],
+      answer: "The left side equals `tan *x*`, so the identity is true",
+      watch:
+        "Moving terms across the equals sign, as if the statement were already known to be true. Work on one side until it turns into the other."
+    },
+    figure: "Identity",
+    localHeading: "What math lessons look like at each grade",
+    local: [
+      "A Grade 9 class can hold students who are two years apart in what they know. We start from where your student is, and extra algebra that year pays off in MPM2D.",
+      "By Grade 11 the trouble is often older than the course. A student who can’t factor quickly will find every unit of MCR3U slow, so we fix the factoring while keeping up with the class.",
+      "In Grade 12 we tutor [MHF4U](/subjects/advanced-functions-tutoring), [MCV4U](/subjects/calculus-vectors-tutoring) and [MDM4U](/subjects/data-management-tutoring). A student taking two of them at once can have a lesson for each, or split one lesson between them in a quiet week."
     ],
     faqs: [
       {
-        q: "Which Toronto math courses do you tutor?",
-        a: "The full Ontario sequence — MPM2D, MCR3U Functions, MHF4U Advanced Functions, MCV4U Calculus & Vectors and MDM4U Data Management — plus first-year university calculus and linear algebra."
+        q: "How long does it take to catch up in math?",
+        a: "It depends how far back the gap goes. One missed unit can take a few lessons. If the trouble started in Grade 9 or 10, plan on weekly lessons for a term, and we’ll tell you as we go whether it’s closing."
       },
       {
-        q: "Should my Toronto student get a tutor for MHF4U or MCV4U?",
-        a: "Both are common grade-deciders. MHF4U is the foundation MCV4U is built on, so we often shore up Advanced Functions algebra first — see our guide on MHF4U vs MCV4U for the full picture."
-      },
-      {
-        q: "How much is math tutoring in Toronto?",
-        a: "No more than any other subject; the harder courses do not cost extra. What you pay for is a package of sessions in CAD, sized on the free consultation to the number of sessions your student needs and to whether they work 1-on-1 or in a PAL's Circle group of three or four. Call (437) 777-4828 if you would rather talk it through now."
+        q: "Can a math tutor help with physics too?",
+        a: "Sometimes. If the trouble in physics is really rearranging equations or trigonometry, math lessons will help both. If it's the physics itself, we'd look for a [physics tutor](/tutoring/toronto/physics)."
       }
     ]
   },
   {
     citySlug: "mississauga",
+    city: "Mississauga",
     subject: "chemistry",
     subjectSlug: "chemistry-tutoring",
-    metaTitle: "Chemistry Tutoring Mississauga | SCH4U",
+    subjectName: "Chemistry",
+    book: "chemistry",
+    metaTitle: "Chemistry Tutor in Mississauga | SCH3U, SCH4U",
     metaDescription:
-      "Chemistry tutoring for Mississauga students: SCH3U, SCH4U and first-year UTM chemistry, 1-on-1 online with a tutor who scored 90+. Book a free consultation.",
-    h1: "Chemistry tutoring for Mississauga students.",
-    intro: [
-      "In Mississauga's large Peel and Dufferin-Peel science classes, it's easy to slip a step behind in SCH4U and never quite catch up. We pair students with a chemistry tutor who scored 90+ in the course and meet weekly online, so the foundation gets rebuilt before it costs a mark — and with UTM on the doorstep, those Grade 12 chemistry marks matter directly.",
-      "Sessions run online, so a student near Square One and one out by Meadowvale get the same tutor quality with no drive across the city. We follow the Ontario curriculum by course code — the mole, equilibrium, organic — in step with your student's teacher, and support first-year UTM chemistry too."
-    ],
-    criteria: [
-      {
-        title: "Help that keeps pace with a full class",
-        body: "A teacher with a full room cannot stop the lesson for one student's stoichiometry gap. A tutor's job is to catch that gap in the week it opens, so look for steady weekly sessions rather than help booked only in the days before a test."
-      },
-      {
-        title: "Someone who knows what comes next",
-        body: "If your student is heading to UTM or another life-science program, the tutor should know what first-year chemistry will expect, because that changes what to prioritize in Grade 12. Our science tutors have completed first-year university study in their subject."
-      },
-      {
-        title: "A plan you can follow",
-        body: "Ask what you will see after each session. We send written notes covering what was worked on and what comes next, so you can follow the progress without sitting in on the lesson."
-      }
-    ],
-    localTitle: "Where SCH4U leads for Mississauga students.",
-    localBody: [
-      "With the University of Toronto Mississauga in the city, a lot of Mississauga students apply to life-science and health programs, and many of those list SCH4U as a required course. That makes the Grade 12 chemistry mark part of the application itself, not just a line on the transcript. Requirements vary by program and change each cycle, so look them up on [Ontario Universities' Info](https://www.ontariouniversitiesinfo.ca/) every year.",
-      "Students who move on to UTM can keep working with us through first-year chemistry. For the high-school course, the [SCH4U course page](/subjects/sch4u-chemistry-tutoring) covers each unit, and [how to study for SCH4U](/blog/how-to-study-for-sch4u-chemistry) sets out a unit-by-unit approach that does not depend on cramming."
+      "Chemistry tutoring for Mississauga students in Grade 10 science, SCH3U, SCH4U and first-year university. Online, 60 minutes a week. (437) 777-4828.",
+    intro:
+      "Chemistry lessons for Mississauga students, from the chemistry unit in Grade 10 science to SCH4U and first-year university.",
+    question: {
+      course: "SCH3U",
+      topic: "a titration",
+      question:
+        "It takes 18.6 mL of 0.150 mol/L sodium hydroxide to neutralize 25.0 mL of sulfuric acid. What is the concentration of the acid?",
+      steps: [
+        {
+          math: "H_{2}SO_{4} + 2 NaOH → Na_{2}SO_{4} + 2 H_{2}O",
+          text: "Sulfuric acid gives up two H⁺, so each molecule needs two units of NaOH."
+        },
+        { math: "*n*(NaOH) = 0.150 × 0.0186 = 0.00279 mol", text: "Change millilitres to litres first. 18.6 mL is 0.0186 L." },
+        {
+          math: "*n*(H_{2}SO_{4}) = @f{0.00279}{2} = 0.001395 mol",
+          text: "Half as many moles of acid as base. Keep the extra digit until the end."
+        },
+        { math: "*c* = @f{0.001395}{0.0250} = 0.0558 mol/L", text: "Divide by the volume of the acid, which is the thing we want the concentration of." }
+      ],
+      answer: "0.0558 mol/L",
+      watch:
+        "Reaching for the dilution formula, `*c*_{1}*V*_{1} = *c*_{2}*V*_{2}`. It knows nothing about the 2 in the equation, so the answer comes out twice as big."
+    },
+    figure: "Burette",
+    localHeading: "If titrations feel like a trick",
+    local: [
+      "The example above is from Grade 11, and it still catches students in SCH4U. The fix is usually in [SCH3U](/subjects/chemistry-tutoring): write the balanced equation, find moles, then think about volume. After that, the [SCH4U units](/subjects/sch4u-chemistry-tutoring) on acids make a lot more sense.",
+      "We also tutor the chemistry unit in Grade 10 science, which is where balancing equations starts. A few lessons then can save a lot of repair work the next year."
     ],
     faqs: [
       {
-        q: "Do you tutor SCH4U chemistry across Mississauga?",
-        a: "Yes — SCH3U, SCH4U and first-year university chemistry, online for students anywhere in Mississauga from Port Credit to Churchill Meadows, plus UTM first-years."
+        q: "Can you work from the review package the teacher gave out?",
+        a: "Yes, and it's the best thing to bring. The tutor uses it to find the topics that need time and skips the ones that don't."
       },
       {
-        q: "Is online chemistry tutoring effective for Mississauga students?",
-        a: "Yes — a shared whiteboard means real-time problem-solving, and online matching means your student gets the right chemistry tutor for their course rather than the closest one, with no commute."
+        q: "My student missed two weeks of chemistry. How do they catch up?",
+        a: "We teach the missed lessons first, starting with whatever the class is using right now. For a short stretch, two lessons a week works better than one."
       },
       {
-        q: "What does chemistry tutoring in Mississauga cost?",
-        a: "The same as every subject we teach. Families buy a package of sessions in CAD instead of paying hourly, sized to how many sessions the student needs and whether 1-on-1 or a PAL's Circle group of three or four fits. We work that out on the free consultation, or call (437) 777-4828 for a straight answer."
+        q: "Does the tutor need the textbook?",
+        a: "It helps. Send us the title or a few photos of the chapter, so the examples match what your student sees in class."
+      }
+    ]
+  },
+  {
+    citySlug: "mississauga",
+    city: "Mississauga",
+    subject: "physics",
+    subjectSlug: "physics-tutoring",
+    subjectName: "Physics",
+    book: "physics",
+    metaTitle: "Physics Tutors in Mississauga | SPH3U, SPH4U",
+    metaDescription:
+      "Physics tutors for Mississauga students in SPH3U, SPH4U and first-year physics. Online, one-on-one or in a small group. Call (437) 777-4828.",
+    h1: "Physics tutors in Mississauga",
+    intro:
+      "We tutor physics for Mississauga students in Grade 11, Grade 12 and first-year university. Lessons are online, 60 minutes a week, one-on-one or in a group of three or four.",
+    question: {
+      course: "SPH3U",
+      topic: "a mixed circuit",
+      question:
+        "A 4.0 Ω resistor is in series with two resistors in parallel, 6.0 Ω and 3.0 Ω. The battery is 12 V. How much current goes through the 3.0 Ω resistor?",
+      steps: [
+        {
+          math: "*R*_{p} = @f{6.0 × 3.0}{6.0 + 3.0} = 2.0 Ω",
+          text: "Combine the parallel pair first. The result is always smaller than either resistor."
+        },
+        { math: "*R*_{T} = 4.0 + 2.0 = 6.0 Ω", text: "Now everything is in series, so add." },
+        {
+          math: "*I* = @f{12 V}{6.0 Ω} = 2.0 A",
+          text: "This is the current leaving the battery. All of it passes through the 4.0 Ω resistor."
+        },
+        { math: "*V*_{p} = 2.0 × 2.0 = 4.0 V", text: "Both branches of the parallel pair have this voltage across them." },
+        {
+          math: "*I*_{3} = @f{4.0 V}{3.0 Ω} = 1.3 A",
+          text: "The 6.0 Ω branch carries the other 0.7 A. Together they make 2.0 A, which checks out."
+        }
+      ],
+      answer: "1.3 A",
+      watch:
+        "Putting the full 12 V across the 3.0 Ω resistor. The 4.0 Ω resistor has already used 8 V of it."
+    },
+    figure: "Circuit",
+    localHeading: "How our tutors teach physics",
+    local: [
+      "Every word problem gets the same routine: sketch it, list what’s given, name what’s missing, then choose the equation. It feels slow for the first few weeks. Later it’s what gets a student started on a question they’ve never seen.",
+      "Electricity is often the last unit in SPH3U, so it gets squeezed in just before the exam. If your student's class is heading that way, a couple of early lessons on circuits leave more time for review in January or June.",
+      "Our [SPH4U page](/subjects/sph4u-physics-tutoring) lists what the Grade 12 course covers, and the [physics page](/subjects/physics-tutoring) has the Grade 11 units."
+    ],
+    faqs: [
+      {
+        q: "How do online physics lessons work when every question needs a diagram?",
+        a: "The tutor and student draw on the same screen. The student does most of the drawing, because that's what the test will ask for."
+      },
+      {
+        q: "How can a Grade 10 student get ready for SPH3U?",
+        a: "Practise rearranging equations, sine and cosine, and finding the slope of a graph. All three come up in the first unit, and we can cover them in a few lessons over the summer."
+      },
+      {
+        q: "Is it worth starting close to the exam?",
+        a: "Yes, if we choose carefully. We’d use the time on the two or three units worth the most marks, and leave the ones your student already knows."
+      }
+    ]
+  },
+  {
+    citySlug: "mississauga",
+    city: "Mississauga",
+    subject: "math",
+    subjectSlug: "math-tutoring",
+    subjectName: "Math",
+    book: "math",
+    metaTitle: "Math Tutor in Mississauga | MHF4U, MCV4U",
+    metaDescription:
+      "Math tutoring for Mississauga students, Grade 9 to 12 and first-year calculus. A weekly program with one tutor, online. Call (437) 777-4828.",
+    intro:
+      "Weekly math lessons for Mississauga students, from Grade 9 to MHF4U and MCV4U, and for first-year calculus.",
+    question: {
+      course: "MCR3U",
+      topic: "an arithmetic series",
+      question:
+        "The first row of a theatre has 20 seats. Every row after it has 2 more than the row in front. There are 30 rows. How many seats are there altogether?",
+      steps: [
+        {
+          math: "20,  22,  24,  …",
+          text: "The same amount is added each time, so the rows form an arithmetic sequence with `*a* = 20` and `*d* = 2`."
+        },
+        { math: "*t*_{30} = 20 + (30 − 1)(2) = 78", text: "Find the last row. By row 30 the 2 has been added 29 times." },
+        {
+          math: "*S*_{30} = @f{30}{2}(20 + 78)",
+          text: "Pair the first row with the last, the second with the second last, and so on. Each pair has 98 seats, and there are 15 pairs."
+        },
+        { math: "*S*_{30} = 15 × 98 = 1470", text: "The question asks for the total, so use the series formula and not the sequence one." }
+      ],
+      answer: "1470 seats",
+      watch:
+        "Multiplying the 2 by 30 instead of 29. Test the formula on row 2, which has to come out as 22."
+    },
+    figure: "Theatre",
+    localHeading: "A weekly math program",
+    local: [
+      "Each student has one tutor and a plan based on the course outline from school. After every lesson there’s about half an hour of practice, picked from whatever went wrong that week, and the next lesson opens with it.",
+      "MCR3U is the course to get right. Exponent rules, function notation and trigonometry are all taught there once and then assumed in the first weeks of [MHF4U](/subjects/advanced-functions-tutoring). If Grade 12 math starts badly, we look there first.",
+      "Students in [MCV4U](/subjects/calculus-vectors-tutoring) and [MDM4U](/subjects/data-management-tutoring) follow the same routine with their own outlines."
+    ],
+    faqs: [
+      {
+        q: "Is this a weekly math program or drop-in help?",
+        a: "Weekly. Your student has one tutor, one time slot and a plan based on their course outline. We don't offer single drop-in lessons."
+      },
+      {
+        q: "Do you help students get ready for the Grade 9 EQAO test?",
+        a: "Yes. In the weeks before it we add practice questions to the regular MTH1W lessons."
+      },
+      {
+        q: "Which is better for math, private lessons or a group?",
+        a: "Private lessons if there are gaps from earlier grades, since those are different for every student. A group is a good fit when everyone is on the same unit and wants regular practice."
       }
     ]
   },
   {
     citySlug: "markham",
+    city: "Markham",
     subject: "chemistry",
     subjectSlug: "chemistry-tutoring",
-    metaTitle: "Chemistry Tutoring Markham | SCH4U & SCH3U",
+    subjectName: "Chemistry",
+    book: "chemistry",
+    metaTitle: "Chemistry Tutor in Markham | SCH3U, SCH4U",
     metaDescription:
-      "Chemistry tutoring for Markham students: SCH3U, SCH4U and first-year university chemistry, 1-on-1 online with a tutor who scored 90+. Book a free consultation.",
-    h1: "Chemistry tutoring for Markham students.",
-    intro: [
-      "Markham students compete hard, and SCH4U chemistry is one of the marks that decides spots in selective life-science and health programs. We match students with a chemistry tutor who scored 90+ in the exact course and meet weekly online, turning that drive into a mark that holds under pressure.",
-      "Because sessions are online, students in Unionville, Cornell or Berczy Village all get the same tutor — no waitlist tied to a plaza learning centre. We work the YRDSB or York Catholic sequence by course code, from the mole and stoichiometry through to organic, so tutoring matches what's being graded."
-    ],
-    criteria: [
-      {
-        title: "Calm matters as much as content",
-        body: "In a high-pressure year, a tutor who adds more worksheets can add more stress. Look for someone who finds the one unit that is actually weak and works on that, so your student walks into tests knowing exactly what they have fixed."
-      },
-      {
-        title: "The same person every week",
-        body: "Group learning centres are convenient, but the person teaching can change from week to week. Ask who will work with your student each session and what they earned in SCH4U itself. We match one tutor, 90+ in the course, for every session."
-      },
-      {
-        title: "Ready well before the test",
-        body: "Ask how the tutor prepares for unit tests and the final. Review should start a week or two ahead and be built from your student's own mistakes, rather than one long session the evening before."
-      }
-    ],
-    localTitle: "Where SCH4U leads for Markham students.",
-    localBody: [
-      "Markham students apply widely, to York, the University of Toronto and programs well beyond the GTA, and the life-science, health and engineering programs near the top of many lists commonly require SCH4U. A strong chemistry mark keeps those options open, while a weak one can close them regardless of the rest of the average. [Ontario Universities' Info](https://www.ontariouniversitiesinfo.ca/) has each program's up-to-date list.",
-      "Teachers at YRDSB and York Catholic schools set their own unit order, so we work from your student's course outline. The [SCH4U course page](/subjects/sch4u-chemistry-tutoring) describes how we teach each unit, and our comparison of [SCH4U, SPH4U and SBI4U](/blog/sch4u-vs-sph4u-which-is-harder) helps if your student is still choosing their Grade 12 sciences."
+      "Chemistry tutoring for Markham students in SCH3U, SCH4U, summer school and first-year university. Online, one-on-one or small group. (437) 777-4828.",
+    intro:
+      "Chemistry lessons for Markham students in SCH3U, SCH4U and first-year university. Some need to rebuild a unit and others want to move an 85 up. The lessons look different, so tell us which one it is.",
+    question: {
+      course: "SCH4U",
+      topic: "standard cell potential",
+      question:
+        "A galvanic cell has a zinc electrode in 1.0 mol/L Zn²⁺ and a silver electrode in 1.0 mol/L Ag⁺. What is its standard cell potential?",
+      steps: [
+        {
+          math: "Ag^{+} + e^{−} → Ag   +0.80 V",
+          text: "Look up both reduction potentials. Silver's is higher, so silver ions are reduced at the cathode."
+        },
+        { math: "Zn → Zn^{2+} + 2 e^{−}", text: "Zinc's is lower, at −0.76 V. It is oxidized at the anode." },
+        {
+          math: "2 Ag^{+} + Zn → 2 Ag + Zn^{2+}",
+          text: "Zinc gives up two electrons and each silver ion takes one, so double the silver equation."
+        },
+        {
+          math: "*E*° = 0.80 − (−0.76) = 1.56 V",
+          text: "Cathode minus anode. Leave 0.80 V alone, because a potential doesn't grow when there is more silver."
+        }
+      ],
+      answer: "1.56 V",
+      watch: "Doubling the 0.80 V because the silver equation was doubled. That gives 2.36 V."
+    },
+    figure: "GalvanicCell",
+    localHeading: "Strong marks and summer courses",
+    local: [
+      "For a student already in the 80s, more worksheets rarely help. We go through a returned test and sort every lost mark into not knowing, not explaining or not finishing. Each of those needs different practice.",
+      "If your student is taking SCH3U or SCH4U in summer school, tests come every few days and one lesson a week won’t keep up. We suggest a few lessons on moles and naming in June, then two or three a week while the course runs.",
+      "The high school units are on the [SCH4U page](/subjects/sch4u-chemistry-tutoring), and first-year topics are under [university chemistry](/subjects/university-chemistry-tutoring)."
     ],
     faqs: [
       {
-        q: "Do you tutor SCH4U chemistry in Markham?",
-        a: "Yes — SCH3U, SCH4U and first-year university chemistry, online across Markham from Unionville to Cathedraltown."
+        q: "Can lessons start before the course does?",
+        a: "Yes. A few weeks is enough to review naming, balancing and moles, and to see the first unit once before the class gets there."
       },
       {
-        q: "My Markham student is stressed about chemistry — how do you start?",
-        a: "We find where the understanding actually broke, usually a unit or two before the marks slipped, and rebuild calmly from there — the stress often does more damage than the gap itself."
-      },
-      {
-        q: "How much does chemistry tutoring in Markham cost?",
-        a: "Every subject is priced the same way, so chemistry costs no more than English. Tutoring is a package of sessions in CAD, not an hourly rate, and the total depends on the number of sessions and whether your student works 1-on-1 or in a PAL's Circle group of three or four. We quote it on the free consultation, or call (437) 777-4828."
-      }
-    ]
-  },
-  {
-    citySlug: "mississauga",
-    subject: "math",
-    subjectSlug: "math-tutoring",
-    metaTitle: "Math Tutoring Mississauga | MHF4U & MCV4U",
-    metaDescription:
-      "Math tutoring for Mississauga students: MCR3U, MHF4U, MCV4U, MDM4U and first-year UTM calculus, 1-on-1 online with a 90+ tutor. Book a free consultation.",
-    h1: "Math tutoring for Mississauga students.",
-    intro: [
-      "MHF4U Advanced Functions and MCV4U Calculus & Vectors decide a lot of Mississauga university applications, and they move fast in packed Peel classrooms. We match students with a math tutor who scored 90+ in their exact course and meet weekly online, so a missed foundation gets caught before the whole term tilts.",
-      "Our tutors rebuild the algebra and function sense the rest of the course assumes, working by course code in step with the Peel or Dufferin-Peel sequence. Sessions are online — same tutor quality whether you're near Square One or out in Meadowvale, with no commute — and we support first-year UTM calculus too."
-    ],
-    criteria: [
-      {
-        title: "Someone who plans the whole term",
-        body: "Math is sequential, so one-off sessions before a test rarely move the mark. Look for a tutor who maps the term against the course outline, from the first functions unit through to the final exam, and works ahead of the class rather than behind it."
-      },
-      {
-        title: "Strength in the right course",
-        body: "Being good at math in general is not the same as knowing MCV4U's vectors unit or MDM4U's culminating project. Ask which senior math courses the tutor took and what they earned in each. We match on the exact course, with a tutor who scored 90+ in it."
-      },
-      {
-        title: "Honest about the timeline",
-        body: "Be cautious of anyone who promises a grade by a date. A good tutor tells you what they found, what they are fixing first, and how you will see the change, through the work itself and the written notes after every session."
-      }
-    ],
-    localTitle: "Where senior math leads for Mississauga students.",
-    localBody: [
-      "Commerce, computer science and engineering programs at UTM and across Ontario, and many science programs too, require MHF4U, MCV4U or both. Because MHF4U has to come before or alongside MCV4U, Mississauga students usually feel the pressure of both in Grade 12 at once. The requirements for each program are published on [Ontario Universities' Info](https://www.ontariouniversitiesinfo.ca/) and change from year to year.",
-      "First-year calculus at UTM builds directly on MCV4U, and we support that step as well. For the high-school courses, see the [MHF4U](/subjects/advanced-functions-tutoring), [MCV4U](/subjects/calculus-vectors-tutoring) and [MDM4U](/subjects/data-management-tutoring) pages, or our [MHF4U study guide](/blog/mhf4u-advanced-functions-study-guide) for a unit-by-unit plan."
-    ],
-    faqs: [
-      {
-        q: "Which Mississauga math courses do you tutor?",
-        a: "MPM2D, MCR3U Functions, MHF4U Advanced Functions, MCV4U Calculus & Vectors and MDM4U Data Management, plus first-year university calculus and linear algebra including UTM courses."
-      },
-      {
-        q: "Is online math tutoring effective for Mississauga students?",
-        a: "Yes — a shared whiteboard makes working through problems together as natural as sitting side by side, and online means the right tutor for the course, not just the nearest one."
-      },
-      {
-        q: "What does math tutoring in Mississauga cost?",
-        a: "Math is priced like every other subject. Sessions are bought as a package in CAD rather than by the hour, and what a package costs depends on how many sessions your student needs and whether they work 1-on-1 or in a PAL's Circle group of three or four. We quote it on the free consultation, or call (437) 777-4828."
-      },
-      {
-        q: "Do you run a math program for Mississauga students, or just one-off sessions?",
-        a: "It is a programme, not drop-in help. Your student is matched to one tutor who stays with them, meets on the same weekly slot, and works a plan built around their actual course — MHF4U, MCV4U, MDM4U or the Grade 9–11 courses feeding into them. Written notes follow every session so you can see what was covered. Sessions are bought as a multi-session package rather than by the hour, which is what keeps the work sequential instead of scattered."
-      },
-      {
-        q: "I searched for a math tutor near me — which parts of Mississauga do you cover?",
-        a: "All of it, because the sessions are online. Port Credit, Streetsville, Meadowvale, Erin Mills, Churchill Meadows, Malton, Cooksville — a student anywhere in Mississauga gets the same tutor quality with no drive across the city, plus first-year UTM calculus support."
+        q: "Which suits chemistry better, one-on-one or a group?",
+        a: "One-on-one if there's a unit to rebuild. A group of three or four works when everyone is keeping up and wants more practice, partly because they learn from each other's mistakes."
       }
     ]
   },
   {
     citySlug: "vaughan",
+    city: "Vaughan",
     subject: "physics",
     subjectSlug: "physics-tutoring",
-    metaTitle: "Physics Tutoring Vaughan | SPH4U & SPH3U",
+    subjectName: "Physics",
+    book: "physics",
+    metaTitle: "Physics Tutor in Vaughan | SPH3U, SPH4U",
     metaDescription:
-      "Physics tutoring for Vaughan students: SPH3U, SPH4U and first-year university physics, 1-on-1 online with a tutor who scored 90+. Book a free consultation.",
-    h1: "Physics tutoring for Vaughan students.",
-    intro: [
-      "SPH4U rewards understanding over memorization, and in Vaughan's YRDSB and York Catholic schools it's one of the courses that moves quickly past students who miss a foundation. We pair Vaughan students with a physics tutor who scored 90+ in the course and teaches the reasoning behind the equations, weekly and online.",
-      "Sessions run online, so a student in Woodbridge and one in Maple get the same tutor with no commute or weather days. We follow the Ontario sequence by course code — kinematics, dynamics, energy, fields, waves — coaching the habit of picture, principle, then math that unfamiliar test problems demand."
-    ],
-    criteria: [
-      {
-        title: "A tutor who explains why",
-        body: "If a tutor's answer to a hard question is a new formula, your student learns one more thing to memorize. Ask them to talk through a problem out loud. You want someone who can say why momentum is conserved, not only how to plug numbers in."
-      },
-      {
-        title: "Grade 11 physics reviewed",
-        body: "SPH4U assumes SPH3U: motion, forces and energy from Grade 11 come back in harder forms. A tutor should check that foundation early, because a gap there shows up in every SPH4U unit that follows."
-      },
-      {
-        title: "The same tutor all year",
-        body: "Physics marks improve when one person sees your student's mistakes week after week and notices the pattern. Changing tutors resets that. We keep one matched tutor every week, online, so winter roads never cancel a session."
-      }
-    ],
-    localTitle: "Where SPH4U leads for Vaughan students.",
-    localBody: [
-      "With York University's Keele campus just south of the city line, many Vaughan students apply to its engineering and science programs as well as to programs across Ontario. Engineering and physical-science programs commonly list SPH4U as a required course, so the Grade 12 physics mark often sits at the centre of the application. Program requirements change, so check them on [Ontario Universities' Info](https://www.ontariouniversitiesinfo.ca/) rather than relying on last year's list.",
-      "The [SPH4U course page](/subjects/sph4u-physics-tutoring) breaks down each unit, and our [SPH4U study guide](/blog/sph4u-physics-study-guide) explains how to study problems rather than formulas. If your student is weighing physics against chemistry or biology, the [SCH4U, SPH4U and SBI4U comparison](/blog/sch4u-vs-sph4u-which-is-harder) is a good place to start."
+      "Physics tutoring for Vaughan students in SPH3U, SPH4U and first-year university. Online, one-on-one or in a small group. Call (437) 777-4828.",
+    intro:
+      "Physics lessons for Vaughan students in SPH3U, SPH4U and first-year university. Join from home in Woodbridge, Maple or Thornhill, on your own or with two or three others from the same course.",
+    question: {
+      course: "SPH4U",
+      topic: "energy in a spring",
+      question:
+        "A 0.50 kg block slides at 3.0 m/s across a frictionless floor into a spring with `*k* = 200 N/m`. How far does the spring compress?",
+      steps: [
+        { math: "*E*_{k} = @f{1}{2}(0.50)(3.0)^{2} = 2.25 J", text: "Before the block touches the spring, all of the energy is in its motion." },
+        {
+          math: "@f{1}{2}*kx*^{2} = 2.25 J",
+          text: "At the furthest point the block has stopped, so the spring holds all of it."
+        },
+        { math: "*x*^{2} = @f{2(2.25)}{200} = 0.0225 m^{2}", text: "Rearrange before using the calculator." },
+        { math: "*x* = 0.15 m", text: "15 cm is a believable distance for a spring. An answer like 15 m would mean a slip in the algebra." }
+      ],
+      answer: "0.15 m, or 15 cm",
+      watch:
+        "Using `*F* = *kx*` with the block's weight. Nothing here is pushing with a constant force, and the energy route avoids the question of force altogether."
+    },
+    figure: "Spring",
+    localHeading: "Physics for York Region students",
+    local: [
+      "Maple High School, Tommy Douglas, St. Jean de Brebeuf and the other Vaughan high schools all teach the same SPH4U course, but each teacher writes and marks their own tests. Bring one that has been returned to the first lesson. It shows how much working your student's teacher expects and where the marks went.",
+      "The first SPH4U unit, dynamics, reuses nearly everything from [Grade 11 forces](/subjects/physics-tutoring). If free-body diagrams were shaky last year, that’s where the first two or three lessons go.",
+      "All five Grade 12 units are described on the [SPH4U page](/subjects/sph4u-physics-tutoring). For help in other subjects, see [tutoring in Vaughan](/tutoring/vaughan)."
     ],
     faqs: [
       {
-        q: "Do you tutor SPH4U physics in Vaughan?",
-        a: "Yes — Grade 11 (SPH3U) and Grade 12 (SPH4U) Ontario physics, plus first-year university physics, online across Vaughan from Woodbridge to Kleinburg."
+        q: "What happens in the first physics lesson?",
+        a: "The tutor goes through a returned test with your student, asks them to talk through one question out loud, and agrees with them on what to work on first."
       },
       {
-        q: "My Vaughan student understands physics in class but loses marks on tests — why?",
-        a: "It's usually process, not knowledge — skipping the diagram, or reaching for a formula before identifying the principle. That's exactly the habit our tutors rebuild, and it's very teachable."
+        q: "Which SPH4U topics should we leave the most time for?",
+        a: "Momentum in two dimensions and the fields unit. Both depend on vectors, and both come up again on the exam."
       },
       {
-        q: "How much does physics tutoring in Vaughan cost?",
-        a: "Physics is priced the same as every other subject. You buy a package of sessions in CAD rather than an hourly rate, and the total depends on how many sessions your student needs and whether 1-on-1 or a PAL's Circle group of three or four is the better fit. We quote it on the free consultation, or call (437) 777-4828."
+        q: "Can my student keep the same physics tutor from Grade 11 to Grade 12?",
+        a: "We try to arrange it, and it helps when it works out because the tutor already knows what was hard the year before. It depends on the tutor's availability."
       }
     ]
   }
 ];
 
+export const intersectionPath = (x: Intersection) => `/tutoring/${x.citySlug}/${x.subject}`;
+
 export function getIntersection(citySlug: string, subject: string): Intersection | undefined {
-  return intersections.find((i) => i.citySlug === citySlug && i.subject === subject);
+  return intersections.find((x) => x.citySlug === citySlug && x.subject === subject);
 }
 
-/** All city × subject params for generateStaticParams. */
-export const intersectionParams = intersections.map((i) => ({
-  city: i.citySlug,
-  subject: i.subject
-}));
+export const intersectionParams = intersections.map((x) => ({ city: x.citySlug, subject: x.subject }));
 
-/** Sibling intersections offering the same subject in other cities. */
-export function intersectionsForSubjectSlug(subjectSlug: string): Intersection[] {
-  return intersections.filter((i) => i.subjectSlug === subjectSlug);
-}
+export const intersectionsForCity = (citySlug: string) => intersections.filter((x) => x.citySlug === citySlug);
 
-/** Intersections available within a given city (for city → intersection links). */
-export function intersectionsForCity(citySlug: string): Intersection[] {
-  return intersections.filter((i) => i.citySlug === citySlug);
-}
-
-/** Look up an intersection by city + the subject-page slug (for relinking the
- *  city page's subject cards to the matching intersection when one exists). */
-export function getIntersectionByCityAndSubjectSlug(
-  citySlug: string,
-  subjectSlug: string
-): Intersection | undefined {
-  return intersections.find((i) => i.citySlug === citySlug && i.subjectSlug === subjectSlug);
-}
-
-/** Absolute path for an intersection page. */
-export function intersectionPath(i: Intersection): string {
-  return `/tutoring/${i.citySlug}/${i.subject}`;
-}
+export const intersectionsForSubjectSlug = (slug: string) => intersections.filter((x) => x.subjectSlug === slug);

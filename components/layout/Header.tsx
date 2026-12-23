@@ -1,200 +1,106 @@
 "use client";
 
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect, useState } from "react";
-import { AnimatePresence, motion } from "framer-motion";
-import { Menu, X, Lock, Phone } from "lucide-react";
-import Monogram from "@/components/ui/Monogram";
+import { Menu, Phone, X } from "lucide-react";
+import PhoneLink from "@/components/ui/PhoneLink";
+import Wordmark from "@/components/ui/Wordmark";
 import { PORTAL_ENABLED } from "@/lib/feature-flags";
+import { PHONE_DISPLAY, REQUEST_HREF, REQUEST_LABEL } from "@/lib/site";
 import { cn } from "@/lib/utils";
 
 const nav = [
-  { href: "/how-it-works", label: "How it works" },
   { href: "/subjects", label: "Subjects" },
-  { href: "/testimonials", label: "Our Promise" },
-  { href: "/faq", label: "FAQ" }
+  { href: "/about", label: "About" },
+  { href: "/faq", label: "FAQ" },
+  { href: "/careers", label: "Careers" },
+  ...(PORTAL_ENABLED ? [{ href: "/auth/login", label: "Student login" }] : [])
 ];
 
-// Single source of truth for the public phone number (E.164 for the tel: href,
-// formatted for display). Used in the nav, footer, booking and contact pages.
-const PHONE_DISPLAY = "(437) 777-4828";
-const PHONE_TEL = "+14377774828";
-
 export default function Header() {
-  const [scrolled, setScrolled] = useState(false);
+  const pathname = usePathname() || "/";
   const [open, setOpen] = useState(false);
-  const pathname = usePathname();
-
-  useEffect(() => {
-    const on = () => setScrolled(window.scrollY > 12);
-    on();
-    window.addEventListener("scroll", on, { passive: true });
-    return () => window.removeEventListener("scroll", on);
-  }, []);
+  const isActive = (href: string) => pathname === href || pathname.startsWith(`${href}/`);
 
   useEffect(() => setOpen(false), [pathname]);
-
-  // Pages whose hero starts with a dark background. On every other route
-  // the header should always render in dark-text mode, even at the top.
-  const darkHeroRoutes = ["/", "/booking", "/testimonials", "/careers", "/how-it-works", "/subjects", "/faq", "/about", "/contact", "/privacy", "/terms", "/auth/login", "/auth/signup", "/portal", "/portal/pending"];
-  const hasDarkHero = darkHeroRoutes.some((r) => r === "/" ? pathname === "/" : pathname?.startsWith(r));
-  const onDark = hasDarkHero && !scrolled;
+  useEffect(() => {
+    if (!open) return;
+    const onKey = (e: KeyboardEvent) => e.key === "Escape" && setOpen(false);
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [open]);
 
   return (
-    <header
-      className={cn(
-        "fixed inset-x-0 top-0 z-50 transition-all duration-500",
-        scrolled
-          ? "bg-ivory/85 backdrop-blur-xl border-b border-ink-100 shadow-sm"
-          : "bg-transparent"
-      )}
-    >
-      <div className="container-header flex h-20 items-center justify-between gap-6">
-        {/* Logo and nav are one left-hand group: justify-between then pushes
-            only the phone/CTA cluster to the right edge. Previously all three
-            were separate children, so the free space split evenly and the nav
-            drifted to the middle of the bar looking unanchored. */}
-        <div className="flex items-center gap-8 xl:gap-14">
-          <Link href="/" className="group flex shrink-0 items-center gap-3">
-            <Monogram
-              tone={onDark ? "gold" : "ink"}
-              className="h-9 w-9 transition-transform duration-500 group-hover:rotate-[8deg]"
-            />
-            <div className="leading-none">
-              <div
-                className={cn(
-                  "font-serif text-xl tracking-tightish transition-colors",
-                  onDark ? "text-ivory" : "text-ink-800"
-                )}
+    <header className="sticky top-0 z-40 border-b border-ink-200 bg-paper">
+      <div className="wrap flex h-16 items-center gap-4 lg:h-20 lg:gap-12">
+        <Link href="/" className="shrink-0 py-2">
+          <Wordmark className="h-[1.55rem] min-[380px]:h-[1.7rem] lg:h-8" />
+        </Link>
+
+        <nav aria-label="Main" className="hidden h-full items-stretch gap-8 lg:flex">
+          {nav.map((item) => {
+            const active = isActive(item.href);
+            return (
+              <Link
+                key={item.href}
+                href={item.href}
+                aria-current={active ? "page" : undefined}
+                className="group relative flex items-center overflow-hidden font-bold"
               >
-                PAL&rsquo;s Academy
-              </div>
-              <div className="mt-1 text-[10px] uppercase tracking-wider2 text-gold-400">
-                Private Tutoring
-              </div>
-            </div>
-          </Link>
-
-          {/* Tighter item spacing between lg and xl. At exactly 1024px the bar
-              has no slack left, so the wider xl gap only kicks in once there
-              is room for it. */}
-          <nav className="hidden items-center gap-6 lg:flex xl:gap-10">
-            {nav.map((item) => {
-              const active = pathname === item.href;
-              return (
-                <Link
-                  key={item.href}
-                  href={item.href}
+                {/* A bookmark marks the page you are on. It shows its tip on the others when you point at them. */}
+                <span
+                  aria-hidden="true"
                   className={cn(
-                    "relative text-sm font-medium transition-colors",
-                    onDark
-                      ? "text-ivory/80 hover:text-ivory"
-                      : "text-ink-600 hover:text-ink-900",
-                    active && (onDark ? "text-ivory" : "text-ink-900")
+                    "ribbon absolute left-1/2 top-0 h-[1.35rem] w-[0.85rem] -translate-x-1/2 bg-clay-600 transition-transform duration-200",
+                    active ? "translate-y-0" : "-translate-y-full group-hover:-translate-y-[38%]"
                   )}
-                >
-                  {item.label}
-                  {active && (
-                    <motion.span
-                      layoutId="nav-underline"
-                      className="absolute -bottom-1 left-0 right-0 h-px bg-gold-400"
-                    />
-                  )}
-                </Link>
-              );
-            })}
-          </nav>
-        </div>
+                />
+                {item.label}
+              </Link>
+            );
+          })}
+        </nav>
 
-        <div className="hidden shrink-0 items-center gap-5 lg:flex xl:gap-6">
-          <a
-            href={`tel:${PHONE_TEL}`}
-            className={cn(
-              "inline-flex items-center gap-1.5 whitespace-nowrap text-sm font-medium transition-colors",
-              onDark
-                ? "text-ivory/75 hover:text-gold-300"
-                : "text-ink-600 hover:text-ink-900"
-            )}
-            title="Call PAL's Academy"
-          >
-            <Phone className="h-3.5 w-3.5 text-gold-400" />
-            {PHONE_DISPLAY}
-          </a>
-          {PORTAL_ENABLED && (
-            <Link
-              href="/auth/login"
-              className={cn(
-                "group inline-flex items-center gap-2 whitespace-nowrap rounded-full border px-4 py-2 text-xs font-medium uppercase tracking-wider2 transition-all",
-                onDark
-                  ? "border-ivory/25 text-ivory hover:border-gold-300 hover:bg-ivory/5"
-                  : "border-ink-200 text-ink-700 hover:border-gold-400 hover:text-ink-900"
-              )}
-              title="Student portal — verified members only"
-            >
-              <Lock className="h-3.5 w-3.5 text-gold-400 transition-transform group-hover:scale-110" />
-              Student Login
-            </Link>
-          )}
-          <Link href="/booking" className="btn btn-gold whitespace-nowrap">
-            Book Free Consultation
+        <div className="ml-auto flex items-center gap-1 sm:gap-3 lg:gap-7">
+          <PhoneLink className="inline-flex min-h-[2.75rem] items-center gap-2 px-2 font-bold hover:text-clay-700 lg:px-0">
+            <Phone className="h-[1.1rem] w-[1.1rem]" aria-hidden="true" />
+            <span className="sr-only min-[375px]:not-sr-only sm:sr-only">Call</span>
+            <span className="hidden whitespace-nowrap sm:inline">{PHONE_DISPLAY}</span>
+          </PhoneLink>
+          <Link href={REQUEST_HREF} className="btn btn-primary btn-sm hidden whitespace-nowrap md:inline-flex">
+            {REQUEST_LABEL}
           </Link>
+          <button
+            type="button"
+            aria-expanded={open}
+            aria-controls="mobile-menu"
+            aria-label={open ? "Close menu" : "Open menu"}
+            onClick={() => setOpen((v) => !v)}
+            className="-mr-2.5 inline-flex h-11 w-11 items-center justify-center lg:hidden"
+          >
+            {open ? <X className="h-6 w-6" aria-hidden="true" /> : <Menu className="h-6 w-6" aria-hidden="true" />}
+          </button>
         </div>
-
-        <button
-          aria-label="Open menu"
-          onClick={() => setOpen((v) => !v)}
-          className={cn(
-            "rounded-full border p-2 lg:hidden transition-colors",
-            onDark ? "border-ivory/25 text-ivory" : "border-ink-200 text-ink-700"
-          )}
-        >
-          {open ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
-        </button>
       </div>
 
-      <AnimatePresence>
-        {open && (
-          <motion.div
-            initial={{ opacity: 0, y: -8 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -8 }}
-            transition={{ duration: 0.25 }}
-            className="lg:hidden"
-          >
-            <div className="border-t border-ink-100 bg-ivory">
-              <div className="container-header flex flex-col gap-1 py-4">
-                {nav.map((item) => (
-                  <Link
-                    key={item.href}
-                    href={item.href}
-                    className="rounded-lg px-3 py-3 text-sm font-medium text-ink-700 hover:bg-ink-50"
-                  >
-                    {item.label}
-                  </Link>
-                ))}
-                <a
-                  href={`tel:${PHONE_TEL}`}
-                  className="flex items-center gap-2 rounded-lg px-3 py-3 text-sm font-medium text-ink-700 hover:bg-ink-50"
-                >
-                  <Phone className="h-3.5 w-3.5 text-gold-400" />
-                  {PHONE_DISPLAY}
-                </a>
-                <div className="mt-2 flex gap-2 border-t border-ink-100 pt-3">
-                  {PORTAL_ENABLED && (
-                    <Link href="/auth/login" className="btn btn-ghost flex-1">
-                      <Lock className="h-3.5 w-3.5" /> Student Login
-                    </Link>
-                  )}
-                  <Link href="/booking" className="btn btn-gold flex-1">
-                    Book Free Consult
-                  </Link>
-                </div>
-              </div>
-            </div>
-          </motion.div>
-        )}
-      </AnimatePresence>
+      <div id="mobile-menu" hidden={!open} className="border-t border-ink-200 lg:hidden">
+        <nav aria-label="Mobile" className="wrap flex flex-col pb-6 pt-2">
+          {nav.map((item) => (
+            <Link
+              key={item.href}
+              href={item.href}
+              aria-current={isActive(item.href) ? "page" : undefined}
+              className="border-b border-ink-200 py-3.5 text-xl font-bold aria-[current]:text-clay-700"
+            >
+              {item.label}
+            </Link>
+          ))}
+          <Link href={REQUEST_HREF} className="btn btn-primary mt-6 w-full">
+            {REQUEST_LABEL}
+          </Link>
+        </nav>
+      </div>
     </header>
   );
 }

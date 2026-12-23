@@ -1,18 +1,30 @@
+import type { Metadata } from "next";
 import Link from "next/link";
+import { ContactButtons } from "@/components/sections/CallToAction";
+
+export const metadata: Metadata = { title: "Page not found", robots: { index: false, follow: true } };
+
+const links = [
+  { href: "/subjects", label: "Subjects and courses" },
+  { href: "/about", label: "About PAL’s Academy" },
+  { href: "/faq", label: "Frequently asked questions" }
+];
 
 export default function NotFound() {
   return (
-    <section className="relative isolate min-h-[80svh] overflow-hidden bg-hero text-ivory">
-      <div className="bg-radial-gold pointer-events-none absolute inset-0" />
-      <div className="container-luxe relative flex min-h-[80svh] flex-col items-center justify-center text-center">
-        <div className="font-serif text-7xl text-gold-300">404</div>
-        <p className="mt-4 max-w-md text-ink-200">
-          The page you&rsquo;re after isn&rsquo;t here. Maybe it never was.
-        </p>
-        <Link href="/" className="btn btn-gold mt-8">
-          Back to home
-        </Link>
-      </div>
+    <section className="wrap py-16 sm:py-24">
+      <h1 className="h1">We can&rsquo;t find that page</h1>
+      <p className="lead mt-5 max-w-xl text-ink-600">The address may be wrong, or the page may have moved. Try one of these.</p>
+      <ul className="mt-6">
+        {links.map((l) => (
+          <li key={l.href} className="py-1.5 text-lg">
+            <Link href={l.href} className="link">
+              {l.label}
+            </Link>
+          </li>
+        ))}
+      </ul>
+      <ContactButtons className="mt-9" />
     </section>
   );
 }

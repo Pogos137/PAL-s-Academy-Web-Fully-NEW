@@ -1,175 +1,95 @@
-import Link from "next/link";
-import { ShieldCheck } from "lucide-react";
-import Reveal from "@/components/ui/Reveal";
+import LegalPage, { type LegalSection } from "@/components/sections/LegalPage";
 import { buildMetadata } from "@/lib/seo";
 
 export const metadata = buildMetadata({
   title: "Privacy Policy",
   description:
-    "How PAL's Academy collects, uses, stores, and protects the personal information of students, parents, and tutors, in line with Canadian privacy law (PIPEDA).",
+    "How PAL's Academy collects, uses, stores and protects the personal information of students, parents and tutors under Canadian privacy law (PIPEDA).",
   path: "/privacy"
 });
 
-const updated = "May 1, 2025";
-
-const sections = [
+const sections: LegalSection[] = [
   {
-    h: "1. Who we are",
+    h: "Who we are",
     p: [
-      "PAL's Academy (“PAL's Academy,” “we,” “us,” or “our”) is a private tutoring service operating in the Greater Toronto Area. This Privacy Policy explains how we handle personal information collected through our website, our booking process, and our student portal.",
-      "We can be reached at any time at palseduacademy@gmail.com with questions about this policy or your information."
+      "PAL's Academy (“we,” “us” or “our”) is a private tutoring service in the Greater Toronto Area. This policy explains how we handle personal information collected through our website, our student portal and our tutoring services.",
+      "You can write to us at any time at palseduacademy@gmail.com with questions about this policy or your information."
     ]
   },
   {
-    h: "2. Information we collect",
-    p: [
-      "We only collect what we need to deliver tutoring and run the business. This includes:"
-    ],
+    h: "Information we collect",
+    p: ["We only collect what we need to provide tutoring and run the business. This includes:"],
     list: [
-      "Contact details you provide — name, email address, and phone number.",
-      "Consultation details — the student's grade level, subjects, and academic goals you share when booking a free consultation.",
-      "Portal account data — your name, email, hashed password, role (student, parent, tutor, or admin), and approval status.",
-      "Learning activity — classes, assignments, submissions, and messages created inside the student portal.",
-      "Tutor applications — education, experience, availability, and any documents submitted when applying to tutor with us.",
-      "Basic technical data — standard server logs needed to keep the site secure and working."
+      "Contact details you give us: name, email address and phone number.",
+      "Tutoring details: the student's grade, subjects, and anything you tell us about what they need help with.",
+      "Portal account data, if you have an account: your name, email, hashed password, role (student, parent, tutor or admin) and approval status.",
+      "Learning activity: classes, assignments, submissions and messages created inside the student portal.",
+      "Tutor applications: education, experience, availability, and your resume if you attach one. A resume sent through the website is emailed to us. The website does not keep a copy.",
+      "Basic technical data: standard server logs needed to keep the site secure and working."
     ]
   },
   {
-    h: "3. How we use it",
+    h: "How we use it",
     p: ["We use personal information to:"],
     list: [
-      "Schedule and deliver tutoring sessions and respond to your enquiries.",
-      "Operate the student portal — classes, assignments, deadlines, and messaging.",
-      "Match students with verified tutors and review tutor applications.",
-      "Send service communications such as confirmations, reminders, and progress notes.",
+      "Reply to your request, and schedule and deliver lessons.",
+      "Match students with tutors, and review tutor applications.",
+      "Run the student portal, including classes, assignments, deadlines and messages.",
+      "Send service messages such as confirmations, reminders and progress notes.",
       "Process payments and keep accurate billing records.",
-      "Protect the security and integrity of our service."
+      "Protect the security of our service."
     ]
   },
   {
-    h: "4. Children & student privacy",
+    h: "Children and student privacy",
     p: [
-      "Many of our students are under the age of majority. Where a student is a minor, a parent or guardian books the consultation and consents to the student's participation. Parents may request access to, correction of, or deletion of their child's information at any time by contacting us.",
+      "Many of our students are minors. Where a student is a minor, a parent or guardian arranges the tutoring and consents to the student taking part. Parents may ask to see, correct or delete their child's information at any time by contacting us.",
       "We never sell student information, and we do not use student data for advertising."
     ]
   },
   {
-    h: "5. How we share information",
-    p: [
-      "We do not sell personal information. We share it only as needed to run the service:"
-    ],
+    h: "How we share information",
+    p: ["We do not sell personal information. We share it only as needed to run the service:"],
     list: [
-      "With the verified tutor assigned to a student, limited to what is needed to teach.",
-      "With trusted service providers — for example scheduling (Calendly), video sessions (Google Meet), and email delivery — who process data on our behalf.",
-      "When required by law, or to protect the rights, safety, and property of our students, tutors, or the academy."
+      "With the tutor assigned to a student, limited to what is needed to teach.",
+      "With service providers who process data for us, for example video lessons, email delivery, website hosting and data storage. Some of them may store information outside Canada.",
+      "When required by law, or to protect the rights, safety and property of our students, our tutors or PAL's Academy."
     ]
   },
   {
-    h: "6. How we protect it",
+    h: "How we protect it",
     p: [
-      "Portal passwords are stored only as salted hashes — never in plain text. Access to student records is restricted to the assigned tutor and academy administrators. We use reasonable administrative and technical safeguards appropriate to the sensitivity of the information.",
-      "No system is perfectly secure, but we work to limit what we collect and who can see it."
+      "Portal passwords are stored only as salted hashes, never in plain text. Access to student records is limited to the assigned tutor and our administrators. We use administrative and technical safeguards that suit the sensitivity of the information.",
+      "No system is perfectly secure, but we limit what we collect and who can see it."
     ]
   },
   {
-    h: "7. Retention",
+    h: "How long we keep it",
     p: [
-      "We keep personal information for as long as you have an active relationship with us, and afterward only as long as needed for legitimate business or legal purposes. You may ask us to delete your account and associated information at any time."
+      "We keep personal information for as long as you have an active relationship with us, and afterward only as long as needed for legitimate business or legal purposes. You may ask us to delete your information at any time."
     ]
   },
   {
-    h: "8. Your choices & rights",
+    h: "Your choices and rights",
     p: [
-      "Subject to applicable Canadian privacy law (including PIPEDA), you may request access to the personal information we hold about you, ask us to correct it, or ask us to delete it. You can also unsubscribe from non-essential emails at any time. To make a request, email palseduacademy@gmail.com and we will respond within a reasonable timeframe."
+      "Under Canadian privacy law, including PIPEDA, you may ask to see the personal information we hold about you, ask us to correct it, or ask us to delete it. You can also unsubscribe from non-essential emails at any time. To make a request, email palseduacademy@gmail.com and we will respond within a reasonable time."
     ]
   },
   {
-    h: "9. Changes to this policy",
+    h: "Changes to this policy",
     p: [
-      "We may update this policy from time to time. When we do, we will revise the “last updated” date above. Material changes will be communicated through the portal or by email where appropriate."
+      "We may update this policy from time to time. When we do, we will change the effective date above. We will tell you about important changes by email where appropriate. You can also read our [terms of service](/terms)."
     ]
   }
 ];
 
 export default function PrivacyPage() {
   return (
-    <>
-      <section className="relative isolate overflow-hidden bg-hero pt-40 pb-20 text-ivory">
-        <div className="bg-noise pointer-events-none absolute inset-0 opacity-25" />
-        <div className="bg-radial-gold pointer-events-none absolute inset-0" />
-        <div className="container-luxe relative">
-          <Reveal>
-            <div className="eyebrow text-gold-300 inline-flex items-center gap-2">
-              <ShieldCheck className="h-4 w-4" /> Privacy
-            </div>
-            <h1 className="display mt-6 max-w-4xl text-balance text-5xl sm:text-6xl">
-              Your information, <span className="text-gold-300 italic">handled with care.</span>
-            </h1>
-            <p className="mt-6 max-w-2xl text-ink-100/90">
-              We collect only what we need to tutor well, we never sell it, and we keep student
-              data private to the people who teach it.
-            </p>
-            <p className="mt-4 text-xs uppercase tracking-wider2 text-gold-300">
-              Last updated · {updated}
-            </p>
-          </Reveal>
-        </div>
-      </section>
-
-      <section className="relative bg-ivory py-20">
-        <div className="container-luxe">
-          <div className="mx-auto max-w-3xl space-y-12">
-            {sections.map((s) => (
-              <Reveal key={s.h}>
-                <div>
-                  <h2 className="font-serif text-2xl text-ink-800">{s.h}</h2>
-                  {s.p.map((para, i) => (
-                    <p key={i} className="mt-3 text-[15px] leading-relaxed text-ink-600">
-                      {para}
-                    </p>
-                  ))}
-                  {s.list && (
-                    <ul className="mt-4 space-y-2">
-                      {s.list.map((li) => (
-                        <li
-                          key={li}
-                          className="flex items-start gap-3 text-[15px] leading-relaxed text-ink-600"
-                        >
-                          <span className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-gold-500" />
-                          <span>{li}</span>
-                        </li>
-                      ))}
-                    </ul>
-                  )}
-                </div>
-              </Reveal>
-            ))}
-
-            <Reveal>
-              <div className="rounded-2xl border border-gold-200 bg-gradient-to-br from-gold-50 to-ivory p-7">
-                <h2 className="font-serif text-2xl text-ink-800">Questions?</h2>
-                <p className="mt-2 text-[15px] leading-relaxed text-ink-600">
-                  Email{" "}
-                  <a
-                    href="mailto:palseduacademy@gmail.com"
-                    className="font-medium text-ink-800 underline decoration-gold-400 underline-offset-4 hover:text-ink-900"
-                  >
-                    palseduacademy@gmail.com
-                  </a>{" "}
-                  and we&rsquo;ll be glad to help. You can also review our{" "}
-                  <Link
-                    href="/terms"
-                    className="font-medium text-ink-800 underline decoration-gold-400 underline-offset-4 hover:text-ink-900"
-                  >
-                    Terms of Service
-                  </Link>
-                  .
-                </p>
-              </div>
-            </Reveal>
-          </div>
-        </div>
-      </section>
-    </>
+    <LegalPage
+      title="Privacy policy"
+      intro="What we collect, why we need it, and who can see it. We never sell personal information."
+      effective={{ iso: "2026-12-23", label: "December 23, 2026" }}
+      sections={sections}
+    />
   );
 }

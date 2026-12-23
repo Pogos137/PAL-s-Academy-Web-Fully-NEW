@@ -2,76 +2,55 @@
 
 ## Register
 
-brand+product
+brand
 
 ## Users
 
-**Primary (Brand):** Parents of high-school students in the Greater Toronto Area; university students seeking premium 1:1 tutoring in sciences, math, statistics.
-- Context: Decision-makers (parents) seeking premium education investment; students seeking confidence + knowledge gap closure.
-- Job to be done: Find trustworthy, premium tutoring; understand what success looks like; book a free consultation.
+**Parents of high school students in the Greater Toronto Area.** They search for a course code or "tutoring
+in Vaughan" after a bad test, often on a phone in the evening. They want to know three things quickly: do you
+teach this course, do you look competent, and how do I reach you. The parent buys and the student attends.
 
-**Secondary (Product):** Students in active courses; tutors managing classes; academy admin overseeing enrollment, messaging, and student progress.
-- Context: Weekly coursework, assignments, calendar planning, direct communication with tutors and peers.
-- Job to be done: Track assignments, collaborate, access course materials, stay organized.
+**First-year university students**, who search by subject and care whether the tutor knows their course.
+
+**People who want to tutor**, who use the careers page.
 
 ## Product Purpose
 
-PAL's Academy is a **luxury 1:1 tutoring platform** that serves both a premium brand (acquisition & positioning) and a functional student portal + admin system (retention & operations).
+PAL's Academy is a tutoring agency. It helps students raise their grades through weekly lessons and helps them
+with their homework. It finds each student a tutor for the course they're taking and they meet online every week,
+one-on-one or in a PAL's Circle group of three or four. It takes all families and many students.
 
-- **Brand surface:** Position PAL's as premium, expert, empathetic. Drive leads through trust and clarity. Reinforce "built around the student, not a script."
-- **Product surface:** Provide a classroom-like experience (Google Classroom aesthetic) where students manage assignments, calendar, and messages with their tutors.
-- **Shared system:** One unified design language—elegant, premium, academic—that works across marketing pages, logged-in portal, and admin tooling.
+The public website has one job: get the right people to call (437) 777-4828 or send the request form. Success is
+the number of calls and requests, and the searches that bring them.
 
-Success = consistent brand signal from landing to login to coursework; conversion from visitor → lead → student; retention through a portal that feels purposeful and premium, not corporate.
+The student portal and admin console are in this repository but switched off.
 
 ## Brand Personality
 
-**3 words:** Premium, Empathetic, Intentional.
+Capable, plain-spoken, calm.
 
-**Voice & tone:** Calm, expert, unhurried. We speak to parents and students who value depth over quick fixes. Confident without hype. Honest about what tutoring can and can't do. We write as educators first.
-
-**Emotional goals:**
-- Build trust (expert credentials, clear communication, no false promises)
-- Reduce anxiety (our approach is human-centered, not algorithm-driven)
-- Create belonging (small cohorts, bespoke attention)
-
-**Visual:** Emerald + gold palette signals luxury and academic tradition. Serif typography (Cormorant Garamond) conveys authority; sans (Inter) keeps copy accessible. Grain texture, motion, and glass effects add polish without feel sterile.
+Write like a good teacher talking to a parent: short sentences, the actual name of the course and the unit, and the
+next step. Show competence with a solved question or a list of what a unit covers. Don't claim it with adjectives.
 
 ## Anti-references
 
-**DO NOT look like:**
-- Overly corporate SaaS (flat blues, rounded everything, generic card layouts)
-- EdTech startup clichés (bright, playful, gamified, anxiety-inducing)
-- Academic / utilitarian (cold, text-heavy, outdated)
-- Luxury brands that feel distant or exclusionary (ostentatious, inaccessible)
-
-**DO NOT use:**
-- Fake urgency ("Spots filling fast," "Limited time," countdown timers)
-- Stock photography of smiling students / tutors
-- Every color in the rainbow
-- Chatbots or AI chat as the primary interface
+- Default startup styling: blue and purple gradients, glowing cards, badges, stock display fonts, small capitals
+  above every heading.
+- Sections that all look the same, and extra labels that explain what the layout already shows.
+- Ratings, student counts or grade guarantees used as a headline.
 
 ## Design Principles
 
-1. **Premium through restraint, not excess** — emerald, gold, and ivory carry the brand. Motion is purposeful. Cards are minimal. Negative space is intentional.
-2. **Expert confidence** — serif display type, generous spacing, clear hierarchy. No apologizing for simplicity.
-3. **Humans, not algorithms** — copy highlights the tutor, the student, the relationship. Portal shows real people, real messages, real progress—not data abstraction.
-4. **Consistency builds trust** — same color ramp, typography, spacing, component behavior across marketing, portal, and admin. A parent visiting the landing page should recognize the same aesthetic when their student logs in.
-5. **Clarity over cleverness** — motion aids understanding, not distraction. Forms are straightforward. Errors are kind. No dark patterns.
+1. **Answer first.** Subject, grade, place and phone number before anything else.
+2. **Show the teaching.** A worked question earns more trust than a paragraph about quality.
+3. **Say only what's true.** No prices, reviews, results or credentials that aren't confirmed.
+4. **Stay on tutoring.** Questions and answers are about our lessons. Admissions, prerequisites and course choice
+   belong to schools and universities.
+5. **One page per search.** Each course, subject and city has one page that owns it. Don't write two pages for the
+   same words.
+6. **Keep it simple.** If a section doesn't help someone decide or get in touch, leave it out.
 
 ## Accessibility & Inclusion
 
-**WCAG Level AA minimum** (AAA for critical paths).
-
-**Known requirements:**
-- Reduced motion respected site-wide (no animation defaults if `prefers-reduced-motion: reduce`)
-- Color is never the only signal (links underlined, buttons have text + icon)
-- Form inputs have clear labels and error messages
-- Sufficient color contrast (gold on white tested; ensure inputs pass 4.5:1 on all backgrounds)
-- Keyboard navigation: all interactive elements reachable via Tab/Enter/Escape
-- Screen reader friendly: semantic HTML, ARIA labels for dynamic content (portal messages, calendar)
-
-**Inclusion considerations:**
-- Multi-language support (Canada: English + French should be planned)
-- Clear, jargon-free copy where possible (tutoring-specific terms explained in context)
-- Portal accessibility critical: students with ADHD, dyslexia, vision loss should navigate confidently
+WCAG 2.1 AA: 4.5:1 contrast, visible focus, a skip link, labelled fields, native controls, reduced motion respected,
+and no meaning carried by colour alone. Pages work from 320 pixels wide.

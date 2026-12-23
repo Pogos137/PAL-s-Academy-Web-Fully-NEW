@@ -11,8 +11,8 @@ applications — works out of the box with **no external services required**.
 
 ## ✨ What's inside
 
-- **Marketing site** — Home, How it works, Subjects, Pricing, Testimonials, Booking, Careers,
-  About, Contact. Emerald + gold brand theme, fully responsive, animated.
+- **Marketing site**: home, subjects, city pages, about, FAQ, contact and careers.
+  The design system is in `DESIGN.md`. No prices are published anywhere (`npm run check:prices`).
 - **Locked student portal** (Google Classroom-style):
   - **Course homepages** focused on **Assignments & tasks** — click the circle to mark a task
     complete; completed work sinks to the bottom and is labelled *Completed* (it never vanishes).
@@ -109,8 +109,8 @@ In the Vercel project → **Settings → Environment Variables**, add:
 | `ADMIN_EMAIL`         | `palseduacademy@gmail.com`                       |
 | `AUTH_SESSION_SECRET` | a long random string (e.g. `openssl rand -hex 32`)|
 | `NEXT_PUBLIC_SITE_URL`| your Vercel URL                                  |
-| `NEXT_PUBLIC_CALENDLY_URL` | your real Calendly link (optional)          |
-| `RESEND_API_KEY`      | a Resend key for real emails (optional)          |
+| `RESEND_API_KEY`      | a Resend key. **Without it no enquiry email is sent** |
+| `EMAIL_FROM`          | an address on a domain verified in Resend, e.g. `PAL's Academy <hello@palsacademy.ca>`. A gmail.com address can't be used |
 
 > **Note on data persistence:** the built-in store writes to the filesystem. On Vercel this is
 > ephemeral (resets on cold starts), which is fine for a demo. For permanent multi-user data,
@@ -124,7 +124,7 @@ In the Vercel project → **Settings → Environment Variables**, add:
 
 ```
 app/
-  (marketing)            home, pricing, subjects, about, booking, careers, contact…
+  (marketing)            home, subjects, tutoring (cities), about, faq, contact, careers
   auth/                  login + signup (request access)
   portal/                student portal: dashboard, calendar, messages, classes/[id]
   admin/                 admin console: overview, enrollment, classes, messages, users,
@@ -146,9 +146,9 @@ public/                   logos, robots.txt, sitemap.xml
 
 ## 🎨 Brand
 
-- **Emerald** `#114E40` (from the logo) · **Gold** `#C99A2A` accent · ivory paper.
-- Type: Cormorant Garamond (serif display) + Inter (sans).
-- Logo assets in `public/logo-*.svg`.
+- Paper `#F7F4ED`, sand `#ECE5D6`, charcoal `#262620`, and clay `#A3452B` for buttons and bookmarks.
+- Type: PALs Academy Sans, our own, in `fonts/` (keep `fonts/OFL.txt` with it). STIX Two Text for equations.
+- Logo assets in `public/logo-*`. Full notes in `DESIGN.md`.
 
 ## ✉️ Contact
 

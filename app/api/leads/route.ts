@@ -1,67 +1,63 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
-import { mutate, newId } from "@/lib/store/db";
-import { ensureSeed } from "@/lib/store/seed";
-import { sendEmail, ADMIN_TO } from "@/lib/email/resend";
-import { leadConfirmationHTML, adminLeadHTML } from "@/lib/email/templates";
+import { newId } from "@/lib/store/db";
+import { deliverEnquiry } from "@/lib/enquiries";
+import { sendEmail, sendToOwner } from "@/lib/email/resend";
+import { adminLeadHTML, leadConfirmationHTML } from "@/lib/email/templates";
 
 export const runtime = "nodejs";
 
 const schema = z.object({
-  full_name: z.string().min(2),
-  email: z.string().email(),
-  phone: z.string().optional().nullable(),
-  student_grade: z.string().optional().nullable(),
-  subjects: z.array(z.string()).optional().default([]),
-  goals: z.string().optional().nullable(),
-  source: z.string().optional().default("website")
+  full_name: z.string({ required_error: "Please enter your name." }).trim().min(2, "Please enter your name.").max(120),
+  email: z.string({ required_error: "Please enter your email." }).trim().email("Please check the email address.").max(200),
+  phone: z.string().trim().max(40).optional().default(""),
+  student_grade: z.string().max(40).optional().default(""),
+  subjects: z.array(z.string().max(60)).max(12).optional().default([]),
+  goals: z.string().trim().max(4000).optional().default(""),
+  source: z.string().max(40).optional().default("website"),
+  // Hidden from people. Only spam bots fill it in.
+  website: z.string().optional().default("")
 });
 
 export async function POST(req: Request) {
-  await ensureSeed();
-
-  let body: unknown;
-  try {
-    body = await req.json();
-  } catch {
-    return NextResponse.json({ error: "Invalid JSON" }, { status: 400 });
-  }
-  const parsed = schema.safeParse(body);
+  const parsed = schema.safeParse(await req.json().catch(() => null));
   if (!parsed.success) {
-    return NextResponse.json({ error: "Invalid payload" }, { status: 400 });
+    return NextResponse.json({ error: parsed.error.issues[0]?.message ?? "Please check the form." }, { status: 400 });
   }
-  const data = parsed.data;
+  const { website, ...data } = parsed.data;
+  if (website) return NextResponse.json({ ok: true });
 
-  await mutate((db) => {
-    db.leads.unshift({
-      id: newId("lead"),
-      name: data.full_name,
-      email: data.email,
-      phone: data.phone ?? null,
-      studentGrade: data.student_grade ?? null,
-      subjects: (data.subjects || []).join(", "),
-      goals: data.goals ?? null,
-      source: data.source ?? "website",
-      createdAt: new Date().toISOString()
-    });
-  });
-
-  try {
-    await Promise.allSettled([
+  const subjects = data.subjects.join(", ");
+  const delivered = await deliverEnquiry({
+    label: "leads",
+    save: (db) => {
+      db.leads.unshift({
+        id: newId("lead"),
+        name: data.full_name,
+        email: data.email,
+        phone: data.phone || null,
+        studentGrade: data.student_grade || null,
+        subjects,
+        goals: data.goals || null,
+        source: data.source,
+        createdAt: new Date().toISOString()
+      });
+    },
+    notify: () =>
+      sendToOwner({
+        subject: `New enquiry: ${data.full_name}${subjects ? ` (${subjects})` : ""}`,
+        html: adminLeadHTML(data),
+        replyTo: data.email
+      }),
+    confirm: () =>
       sendEmail({
         to: data.email,
-        subject: "We received your request · PAL's Academy",
+        subject: "We have your request | PAL's Academy",
         html: leadConfirmationHTML(data.full_name)
-      }),
-      sendEmail({
-        to: ADMIN_TO,
-        subject: `New lead — ${data.full_name}`,
-        html: adminLeadHTML(data)
       })
-    ]);
-  } catch (e) {
-    console.error("[leads:email]", e);
-  }
+  });
 
-  return NextResponse.json({ ok: true });
+  return delivered
+    ? NextResponse.json({ ok: true })
+    : NextResponse.json({ error: "not_delivered" }, { status: 502 });
 }

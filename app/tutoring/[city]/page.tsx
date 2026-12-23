@@ -1,27 +1,21 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ArrowRight, Check, MapPin, GraduationCap } from "lucide-react";
-import Reveal from "@/components/ui/Reveal";
-import { Stagger, StaggerItem } from "@/components/ui/Stagger";
+import BookStack from "@/components/books/BookStack";
+import CallToAction, { ContactButtons } from "@/components/sections/CallToAction";
+import FaqList, { faqSchema } from "@/components/sections/FaqList";
 import JsonLd from "@/components/seo/JsonLd";
-import { renderParagraph } from "@/components/ui/InlineLinks";
+import { curly, renderParagraph } from "@/components/ui/InlineLinks";
+import { subjects } from "@/lib/courses";
+import { intersectionPath, intersectionsForCity } from "@/lib/intersections-content";
+import { getLocation, locationSlugs, type Area, type SchoolList } from "@/lib/locations-content";
+import { breadcrumbNode, graph, serviceNode } from "@/lib/schema";
 import { buildMetadata } from "@/lib/seo";
-import { siteUrl } from "@/lib/utils";
-import { getLocation, locationSlugs } from "@/lib/locations-content";
-import { subjects } from "@/lib/subjects-content";
-import {
-  getIntersectionByCityAndSubjectSlug,
-  intersectionPath
-} from "@/lib/intersections-content";
 
 type Params = { city: string };
 
-// Six most-requested subjects, surfaced on every city page as internal links
-// into the subject landing pages (city → subject is a strong relevance signal).
-const featuredSubjects = subjects.slice(0, 6);
+export const dynamicParams = false;
 
-// Prerender all city pages at build time.
 export function generateStaticParams(): Params[] {
   return locationSlugs.map((city) => ({ city }));
 }
@@ -29,334 +23,159 @@ export function generateStaticParams(): Params[] {
 export function generateMetadata({ params }: { params: Params }): Metadata {
   const l = getLocation(params.city);
   if (!l) return {};
-  return buildMetadata({
-    title: l.metaTitle,
-    description: l.metaDescription,
-    path: `/tutoring/${l.slug}`
-  });
+  return buildMetadata({ title: l.metaTitle, description: l.metaDescription, path: `/tutoring/${l.slug}` });
 }
 
-export default function LocationPage({ params }: { params: Params }) {
+/** Our page for each subject: the city's own one where there is one. */
+function localLinks(slug: string) {
+  return Object.fromEntries(intersectionsForCity(slug).map((x) => [x.book, intersectionPath(x)]));
+}
+
+function Courses({ slug, city }: { slug: string; city: string }) {
+  const local = localLinks(slug);
+  return (
+    <ul>
+      {subjects.map((s) => {
+        const codes = s.courses.flatMap((c) => c.code ?? []).join(", ");
+        const firstYear = s.courses.some((c) => !c.code);
+        return (
+          <li key={s.key} className="grid gap-x-8 gap-y-0.5 border-t border-ink-300 py-3.5 first:border-0 first:pt-0 sm:grid-cols-[minmax(0,5fr)_minmax(0,8fr)]">
+            <Link href={local[s.key] ?? s.href} className="link justify-self-start text-lg leading-snug">
+              {local[s.key] ? `${s.name} in ${city}` : s.name}
+            </Link>
+            <span className="text-ink-700">
+              {codes}
+              {firstYear && " and first year"}
+            </span>
+          </li>
+        );
+      })}
+    </ul>
+  );
+}
+
+function Schools({ lists }: { lists: SchoolList[] }) {
+  return (
+    <div className="grid gap-10 sm:grid-cols-2 sm:gap-12">
+      {lists.map((l) => (
+        <div key={l.board}>
+          <h3 className="text-lg leading-snug">{l.board}</h3>
+          <ul className="mt-2 text-ink-700">
+            {l.names.map((n) => (
+              <li key={n} className="py-[0.2rem]">
+                {curly(n)}
+              </li>
+            ))}
+          </ul>
+        </div>
+      ))}
+    </div>
+  );
+}
+
+function Areas({ areas }: { areas: Area[] }) {
+  return (
+    <ul>
+      {areas.map((a) => (
+        <li key={a.name} className="border-t border-ink-300 py-6 first:border-0 first:pt-0 last:pb-0">
+          <h3 className="h3">{a.name}</h3>
+          <p className="mt-1.5 text-ink-700">{renderParagraph(a.text)}</p>
+          <p className="mt-2 text-ink-700">
+            <strong className="text-ink-800">High schools:</strong> {renderParagraph(a.schools)}
+          </p>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+export default function CityPage({ params }: { params: Params }) {
   const l = getLocation(params.city);
   if (!l) notFound();
 
   const path = `/tutoring/${l.slug}`;
-  const nearby = l.nearby
-    .map((slug) => getLocation(slug))
-    .filter((n): n is NonNullable<typeof n> => Boolean(n));
-
-  // Service (area-served) + FAQPage + BreadcrumbList in one graph.
-  //
-  // Deliberately NOT LocalBusiness. Sessions run online, so
-  // there is no public storefront to visit in any of these cities. LocalBusiness
-  // signals a place a customer can walk into and expects a genuine street
-  // address; emitting eight of them for one online business is the doorway
-  // pattern Google's structured-data policy targets. EducationalOrganization
-  // (site-wide, in app/layout.tsx) plus per-city Service carries the same local
-  // relevance without the manual-action risk.
-  const structuredData = {
-    "@context": "https://schema.org",
-    "@graph": [
-      {
-        "@type": "Service",
-        serviceType: "Private tutoring",
-        name: `Private Tutoring in ${l.city} — PAL's Academy`,
-        description: l.metaDescription,
-        url: siteUrl(path),
-        areaServed: { "@type": "City", name: l.city },
-        provider: {
-          "@type": "EducationalOrganization",
-          "@id": siteUrl("/#organization"),
-          name: "PAL's Academy",
-          url: siteUrl("/")
-        }
-      },
-      {
-        "@type": "FAQPage",
-        mainEntity: l.faqs.map(({ q, a }) => ({
-          "@type": "Question",
-          name: q,
-          acceptedAnswer: { "@type": "Answer", text: a }
-        }))
-      },
-      {
-        "@type": "BreadcrumbList",
-        itemListElement: [
-          { "@type": "ListItem", position: 1, name: "Home", item: siteUrl("/") },
-          { "@type": "ListItem", position: 2, name: "Tutoring by city", item: siteUrl("/tutoring") },
-          { "@type": "ListItem", position: 3, name: `${l.city} Tutoring`, item: siteUrl(path) }
-        ]
-      }
-    ]
-  };
 
   return (
     <>
-      <JsonLd data={structuredData} />
+      <JsonLd
+        data={graph(
+          serviceNode({ name: `Tutoring in ${l.city}`, serviceType: "Tutoring", description: l.metaDescription, path, city: l.city }),
+          faqSchema(l.faqs),
+          breadcrumbNode([{ name: `Tutoring in ${l.city}`, path }])
+        )}
+      />
 
-      {/* HERO */}
-      <section className="relative isolate overflow-hidden bg-hero pt-40 pb-24 text-ivory">
-        <div className="bg-noise pointer-events-none absolute inset-0 opacity-25" />
-        <div className="bg-radial-gold pointer-events-none absolute inset-0" />
-        <div className="container-luxe relative">
-          <Reveal>
-            {/* breadcrumb */}
-            <nav aria-label="Breadcrumb" className="mb-6 text-sm text-ink-100/70">
-              <Link href="/tutoring" className="transition-colors hover:text-gold-300">
-                Tutoring by city
-              </Link>
-              <span className="px-2 text-gold-300/60">/</span>
-              <span className="text-ink-100/90">{l.city}</span>
-            </nav>
-            <div className="eyebrow text-gold-300">{l.eyebrow}</div>
-            <h1 className="display mt-6 max-w-4xl text-balance text-4xl sm:text-5xl lg:text-6xl">
-              {l.h1}
-            </h1>
-            <p className="mt-6 max-w-2xl text-ink-100/90">{l.heroIntro}</p>
-            <div className="mt-10 flex flex-wrap gap-3">
-              <Link href="/booking" className="btn btn-gold group">
-                Book free consultation
-                <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
-              </Link>
-              <Link href="/contact" className="btn btn-ghost-dark">
-                Talk to us
-              </Link>
-            </div>
-          </Reveal>
+      <section className="overflow-hidden">
+        <div className="wrap grid items-end gap-x-16 gap-y-12 pt-12 sm:pt-16 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)] lg:pt-14">
+          <div className="lg:self-center lg:pb-16">
+            <h1 className="h1">Tutoring in {l.city}</h1>
+            <p className="lead mt-6 max-w-[35rem] text-ink-600">{renderParagraph(l.intro)}</p>
+            <ContactButtons className="mt-9" />
+          </div>
+          <BookStack links={localLinks(l.slug)} />
         </div>
       </section>
 
-      {/* LOCAL CONTEXT */}
-      <section className="relative bg-ivory py-24">
-        <div className="container-luxe">
-          <div className="grid gap-10 lg:grid-cols-[1fr_1.1fr] lg:items-start">
-            <Reveal>
-              <div>
-                <div className="eyebrow">In {l.region}</div>
-                <h2 className="display mt-4 text-4xl text-ink-800 sm:text-5xl">
-                  Tutoring built for{" "}
-                  <span className="text-gold-600 italic">{l.city} students.</span>
-                </h2>
-              </div>
-            </Reveal>
-            <Reveal delay={0.1}>
-              <div className="space-y-5">
-                {l.localBody.map((p, i) => (
-                  <p key={i} className="leading-relaxed text-ink-600">
-                    {renderParagraph(p)}
-                  </p>
-                ))}
-              </div>
-            </Reveal>
-          </div>
-
-          {/* boards + universities */}
-          <div className="mt-14 grid gap-6 md:grid-cols-2">
-            <div className="rounded-2xl border border-ink-100 bg-ivory-50 p-7">
-              <div className="flex items-center gap-3 text-ink-800">
-                <MapPin className="h-5 w-5 text-gold-500" />
-                <h3 className="font-serif text-xl">School boards we work with</h3>
-              </div>
-              <ul className="mt-4 space-y-2">
-                {l.boards.map((b) => (
-                  <li key={b} className="flex items-start gap-2 text-sm text-ink-600">
-                    <Check className="mt-0.5 h-4 w-4 shrink-0 text-gold-500" />
-                    {b}
-                  </li>
-                ))}
-              </ul>
-            </div>
-            <div className="rounded-2xl border border-ink-100 bg-ivory-50 p-7">
-              <div className="flex items-center gap-3 text-ink-800">
-                <GraduationCap className="h-5 w-5 text-gold-500" />
-                <h3 className="font-serif text-xl">Universities students aim for</h3>
-              </div>
-              <ul className="mt-4 space-y-2">
-                {l.universities.map((u) => (
-                  <li key={u} className="flex items-start gap-2 text-sm text-ink-600">
-                    <Check className="mt-0.5 h-4 w-4 shrink-0 text-gold-500" />
-                    {u}
-                  </li>
-                ))}
-              </ul>
-            </div>
-          </div>
-
-          {l.neighbourhoods && l.neighbourhoods.length > 0 && (
-            <Reveal>
-              <div className="mt-14 rounded-2xl border border-ink-100 bg-ivory-50 p-7">
-                <h3 className="font-serif text-xl text-ink-800">
-                  Neighbourhoods we support across {l.city}
-                </h3>
-                <p className="mt-2 text-sm text-ink-600">
-                  Sessions run online, so students in every part of {l.city}{" "}
-                  get the same tutor quality — with no commute. We work with families across:
-                </p>
-                <ul className="mt-5 flex flex-wrap gap-2.5">
-                  {l.neighbourhoods.map((n) => (
-                    <li
-                      key={n}
-                      className="rounded-full border border-ink-100 bg-ivory px-3.5 py-1.5 text-sm text-ink-700"
-                    >
-                      {n}
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            </Reveal>
-          )}
+      <section className="section bg-sand">
+        <div className="wrap grid gap-x-16 gap-y-8 lg:grid-cols-[minmax(0,4fr)_minmax(0,8fr)]">
+          <h2 className="h2">Courses we tutor</h2>
+          <Courses slug={l.slug} city={l.city} />
         </div>
       </section>
 
-      {/* WHY ONLINE */}
-      <section className="relative bg-ink-50 py-24">
-        <div className="container-luxe">
-          <Reveal>
-            <div className="mx-auto max-w-3xl text-center">
-              <div className="eyebrow justify-center">Why online works</div>
-              <h2 className="display mt-4 text-4xl text-ink-800 sm:text-5xl">
-                Same tutor quality, <span className="text-gold-600 italic">no commute.</span>
-              </h2>
-            </div>
-          </Reveal>
-          <Stagger className="mt-14 grid gap-6 md:grid-cols-3">
-            {l.highlights.map((h) => (
-              <StaggerItem key={h.title}>
-                <div className="card-luxe h-full">
-                  <h3 className="font-serif text-2xl text-ink-800">{h.title}</h3>
-                  <p className="mt-3 text-sm leading-relaxed text-ink-600">{h.body}</p>
-                </div>
-              </StaggerItem>
+      <section className="section">
+        <div className="wrap">
+          <h2 className="h2">{curly(l.notesHeading)}</h2>
+          <div className="mt-8 flex flex-col gap-8 md:flex-row md:gap-14">
+            {l.notes.map((n) => (
+              <div key={n.title} className="max-w-[36rem] md:flex-1">
+                <h3 className="h3">{curly(n.title)}</h3>
+                <p className="mt-2 text-ink-700">{renderParagraph(n.body)}</p>
+              </div>
             ))}
-          </Stagger>
-        </div>
-      </section>
-
-      {/* POPULAR SUBJECTS — interlink to subject pages */}
-      <section className="relative bg-ivory py-24">
-        <div className="container-luxe">
-          <Reveal>
-            <div className="eyebrow">Most-requested in {l.city}</div>
-            <h2 className="display mt-4 max-w-3xl text-4xl text-ink-800 sm:text-5xl">
-              Popular subjects for {l.city} students.
-            </h2>
-          </Reveal>
-          <Stagger className="mt-12 grid gap-6 md:grid-cols-2 lg:grid-cols-3">
-            {featuredSubjects.map((s) => {
-              // If a dedicated city × subject page exists, link there (highest-
-              // intent target); otherwise fall back to the GTA-wide subject page.
-              const x = getIntersectionByCityAndSubjectSlug(l.slug, s.slug);
-              const href = x ? intersectionPath(x) : `/subjects/${s.slug}`;
-              return (
-                <StaggerItem key={s.slug}>
-                  <Link
-                    href={href}
-                    className="group flex h-full flex-col rounded-2xl border border-ink-100 bg-ivory-50 p-7 transition-all duration-500 hover:border-gold-300 hover:shadow-luxe"
-                  >
-                    <div className="eyebrow">{s.eyebrow}</div>
-                    <h3 className="mt-4 font-serif text-2xl text-ink-800">
-                      {s.subject} tutoring{x ? ` in ${l.city}` : ""}
-                    </h3>
-                    <span className="mt-auto inline-flex items-center gap-2 pt-6 text-sm font-medium text-gold-600">
-                      Explore {s.subject.toLowerCase()}
-                      <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
-                    </span>
-                  </Link>
-                </StaggerItem>
-              );
-            })}
-          </Stagger>
-          <Reveal>
-            <div className="mt-12 text-center">
-              <Link href="/subjects" className="btn btn-ink">
-                See all subjects
-              </Link>
-            </div>
-          </Reveal>
-        </div>
-      </section>
-
-      {/* FAQ */}
-      <section className="relative bg-ink-50 py-24">
-        <div className="container-luxe">
-          <Reveal>
-            <div className="mx-auto max-w-3xl text-center">
-              <div className="eyebrow justify-center">Common questions</div>
-              <h2 className="display mt-4 text-4xl text-ink-800 sm:text-5xl">
-                Tutoring in {l.city}, answered.
-              </h2>
-            </div>
-          </Reveal>
-          <Stagger className="mx-auto mt-12 grid max-w-3xl gap-5">
-            {l.faqs.map(({ q, a }) => (
-              <StaggerItem key={q}>
-                <article className="rounded-2xl border border-ink-100 bg-ivory p-7 transition-colors hover:border-gold-300">
-                  <h3 className="font-serif text-xl text-ink-800">{q}</h3>
-                  <p className="mt-3 leading-relaxed text-ink-600">{a}</p>
-                </article>
-              </StaggerItem>
-            ))}
-          </Stagger>
-        </div>
-      </section>
-
-      {/* NEARBY CITIES — interlink */}
-      {nearby.length > 0 && (
-        <section className="relative bg-ivory py-24">
-          <div className="container-luxe">
-            <Reveal>
-              <div className="eyebrow">More of the GTA</div>
-              <h2 className="display mt-4 text-4xl text-ink-800 sm:text-5xl">Nearby cities</h2>
-            </Reveal>
-            <Stagger className="mt-12 grid gap-6 md:grid-cols-3">
-              {nearby.map((n) => (
-                <StaggerItem key={n.slug}>
-                  <Link
-                    href={`/tutoring/${n.slug}`}
-                    className="group flex h-full flex-col rounded-2xl border border-ink-100 bg-ivory-50 p-7 transition-all duration-500 hover:border-gold-300 hover:shadow-luxe"
-                  >
-                    <div className="eyebrow">{n.region}</div>
-                    <h3 className="mt-4 font-serif text-2xl text-ink-800">
-                      Tutoring in {n.city}
-                    </h3>
-                    <span className="mt-auto inline-flex items-center gap-2 pt-6 text-sm font-medium text-gold-600">
-                      Explore {n.city}
-                      <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
-                    </span>
-                  </Link>
-                </StaggerItem>
-              ))}
-            </Stagger>
           </div>
-        </section>
-      )}
-
-      {/* CLOSING CTA */}
-      <section className="relative overflow-hidden bg-ink-900 py-24 text-ivory">
-        <div className="bg-radial-gold pointer-events-none absolute inset-0" />
-        <div className="container-luxe relative">
-          <Reveal>
-            <div className="mx-auto max-w-3xl text-center">
-              <h2 className="display text-4xl sm:text-5xl">
-                Start with a free consultation.
-              </h2>
-              <p className="mx-auto mt-6 max-w-xl text-ink-200">
-                A short, honest conversation about where the gap actually is — and a weekly plan
-                your {l.city} student can act on. No pressure, no pitch.
-              </p>
-              <div className="mt-10 flex flex-wrap items-center justify-center gap-4">
-                <Link href="/booking" className="btn btn-gold group">
-                  Book your free consultation
-                  <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
-                </Link>
-                <Link href="/tutoring" className="btn btn-ghost-dark">
-                  All GTA locations
-                </Link>
-              </div>
-            </div>
-          </Reveal>
         </div>
       </section>
+
+      <section className="section bg-sand">
+        <div className="wrap grid gap-x-16 gap-y-8 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
+          <div>
+            <h2 className="h2">{l.city} schools</h2>
+            <p className="mt-4 max-w-md text-lg text-ink-700">{renderParagraph(l.schoolsIntro)}</p>
+            <p className="mt-4 max-w-md text-base text-ink-600">
+              This isn&rsquo;t a full list, and PAL&rsquo;s Academy isn&rsquo;t connected with any school or board.
+            </p>
+          </div>
+          {l.areas && <Areas areas={l.areas} />}
+          {l.schools && <Schools lists={l.schools} />}
+        </div>
+      </section>
+
+      <section className="section">
+        <div className="wrap">
+          <h2 className="h2">Questions about tutoring in {l.city}</h2>
+          <div className="mt-8">
+            <FaqList items={l.faqs} />
+          </div>
+          <p className="mt-7 text-ink-700">
+            We also tutor students in{" "}
+            {l.nearby.map((slug, i) => (
+              <span key={slug}>
+                {i > 0 && (i === l.nearby.length - 1 ? " and " : ", ")}
+                <Link href={`/tutoring/${slug}`} className="link">
+                  {getLocation(slug)?.city}
+                </Link>
+              </span>
+            ))}
+            .
+          </p>
+        </div>
+      </section>
+
+      <CallToAction
+        heading={`Find a tutor in ${l.city}`}
+        body="Tell us the school, the course and the date of the next test. We’ll arrange a tutor and a weekly time."
+      />
     </>
   );
 }

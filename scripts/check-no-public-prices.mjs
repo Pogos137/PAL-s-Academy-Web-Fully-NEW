@@ -4,7 +4,7 @@
  *
  * The Owner's standing decision (2026-08-22, reaffirmed 2026-08-31) is that
  * PAL's Academy publishes no rates anywhere a prospect or a crawler can read
- * them — packages are quoted on the free consultation. Stale figures that leaked
+ * them. Packages are quoted when a family calls. Stale figures that leaked
  * into Google's index are still being repeated back by AI answer engines months
  * later, which is exactly the cost of getting this wrong once.
  *
@@ -31,6 +31,8 @@ const EXTS = /\.(tsx?|jsx?|mjs|json|md|txt|xml|html)$/;
 const PRICE = /\$\s?\d[\d,]*(\.\d{2})?/g;
 // Written-out rates that dodge the dollar sign.
 const RATE = /\b\d{2,4}\s?(dollars|CAD)\b|\b\d{2,4}\s?(per|\/)\s?(hour|hr|session|month)\b/gi;
+// "$1" inside a .replace() call is a regex group, not one dollar.
+const GROUP_REF = /\$[1-9](?![\d,.])/g;
 
 async function walk(dir, out = []) {
   let entries;
@@ -53,7 +55,8 @@ const findings = [];
 for (const root of ROOTS) {
   for (const file of await walk(join(ROOT, root))) {
     const text = readFileSync(file, "utf8");
-    text.split("\n").forEach((line, i) => {
+    text.split("\n").forEach((raw, i) => {
+      const line = raw.includes(".replace(") ? raw.replace(GROUP_REF, "") : raw;
       for (const re of [PRICE, RATE]) {
         re.lastIndex = 0;
         const m = re.exec(line);
@@ -66,7 +69,7 @@ for (const root of ROOTS) {
 if (findings.length) {
   console.error("\n✖ Public price figures found — PAL's Academy publishes no rates.\n");
   findings.forEach((f) => console.error("  " + f));
-  console.error(`\n${findings.length} finding(s). Quote packages on the consultation instead.\n`);
+  console.error(`\n${findings.length} finding(s). Quote packages by phone instead.\n`);
   process.exit(1);
 }
 console.log("✔ No public price figures found.");

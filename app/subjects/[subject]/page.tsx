@@ -1,19 +1,24 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ArrowRight, Check } from "lucide-react";
-import Reveal from "@/components/ui/Reveal";
-import { Stagger, StaggerItem } from "@/components/ui/Stagger";
+import { subjectFigures } from "@/components/figures/subjects";
+import BookHeader from "@/components/sections/BookHeader";
+import CallToAction from "@/components/sections/CallToAction";
+import { faqSchema } from "@/components/sections/FaqList";
+import FaqSection from "@/components/sections/FaqSection";
+import WorkedQuestion from "@/components/sections/WorkedQuestion";
 import JsonLd from "@/components/seo/JsonLd";
+import { curly, renderParagraph } from "@/components/ui/InlineLinks";
+import { intersectionPath, intersectionsForSubjectSlug } from "@/lib/intersections-content";
+import { breadcrumbNode, graph, serviceNode } from "@/lib/schema";
 import { buildMetadata } from "@/lib/seo";
-import { siteUrl } from "@/lib/utils";
-import { getSubject, subjectSlugs } from "@/lib/subjects-content";
-import { getLocation } from "@/lib/locations-content";
-import { intersectionsForSubjectSlug, intersectionPath } from "@/lib/intersections-content";
+import { getSubject, subjectSlugs, type CourseOutline, type Unit } from "@/lib/subjects-content";
+import { cn } from "@/lib/utils";
 
 type Params = { subject: string };
 
-// Prerender all subject pages at build time.
+export const dynamicParams = false;
+
 export function generateStaticParams(): Params[] {
   return subjectSlugs.map((subject) => ({ subject }));
 }
@@ -21,11 +26,47 @@ export function generateStaticParams(): Params[] {
 export function generateMetadata({ params }: { params: Params }): Metadata {
   const s = getSubject(params.subject);
   if (!s) return {};
-  return buildMetadata({
-    title: s.metaTitle,
-    description: s.metaDescription,
-    path: `/subjects/${s.slug}`
-  });
+  return buildMetadata({ title: s.metaTitle, description: s.metaDescription, path: `/subjects/${s.slug}` });
+}
+
+function Units({ units, className }: { units: Unit[]; className?: string }) {
+  return (
+    <dl className={cn("space-y-3.5", className)}>
+      {units.map((u) => (
+        <div key={u.name} className="grid gap-x-8 gap-y-0.5 sm:grid-cols-[minmax(0,5fr)_minmax(0,8fr)]">
+          <dt className="font-bold leading-snug sm:pt-[0.15rem]">{u.name}</dt>
+          <dd className="text-ink-700">{renderParagraph(u.text)}</dd>
+        </div>
+      ))}
+    </dl>
+  );
+}
+
+/** A course set like a chapter on a contents page: its name, a row of dots, then its code. */
+function Course({ course }: { course: CourseOutline }) {
+  return (
+    <li className="border-t border-ink-300 py-6 first:border-0 first:pt-0 last:pb-0">
+      <h3 className="flex items-end gap-3 text-xl leading-snug sm:text-[1.375rem]">
+        <span className="min-w-0">
+          {course.href ? (
+            <Link href={course.href} className="link">
+              {course.name}
+            </Link>
+          ) : (
+            course.name
+          )}
+        </span>
+        {course.code && (
+          <>
+            <span aria-hidden="true" className="leader mb-[0.36em] flex-1 text-ink-400" />
+            <span>{course.code}</span>
+          </>
+        )}
+      </h3>
+      {course.text && <p className="mt-2 max-w-[62ch] text-ink-700">{renderParagraph(course.text)}</p>}
+      {course.units && <Units units={course.units} className="mt-4" />}
+    </li>
+  );
 }
 
 export default function SubjectPage({ params }: { params: Params }) {
@@ -33,274 +74,80 @@ export default function SubjectPage({ params }: { params: Params }) {
   if (!s) notFound();
 
   const path = `/subjects/${s.slug}`;
-  const related = s.related
-    .map((slug) => getSubject(slug))
-    .filter((r): r is NonNullable<typeof r> => Boolean(r));
-  // City × subject intersection pages that target this subject (e.g. chemistry
-  // → /tutoring/toronto/chemistry). Drives subject → high-intent local pages.
-  const cityLinks = intersectionsForSubjectSlug(s.slug);
+  const trail = [
+    { name: "Subjects", path: "/subjects" },
+    { name: s.name, path }
+  ];
+  const Figure = subjectFigures[s.figure];
+  const [, code, course] = s.name.match(/^([A-Z]{3}\d[A-Z]) (.+)/) ?? [];
+  const only = s.courses.length === 1 ? s.courses[0] : null;
+  // "chemistry", but "French" and "SCH4U".
+  const label = code ?? (s.name === "French" ? s.name : s.name.toLowerCase());
 
-  // Service + FAQPage + BreadcrumbList in one graph for this page.
-  const structuredData = {
-    "@context": "https://schema.org",
-    "@graph": [
-      {
-        "@type": "Service",
-        serviceType: s.serviceType,
-        name: `${s.subject} Tutoring — PAL's Academy`,
-        description: s.metaDescription,
-        url: siteUrl(path),
-        areaServed: "Greater Toronto Area",
-        provider: {
-          "@type": "EducationalOrganization",
-          "@id": siteUrl("/#organization"),
-          name: "PAL's Academy",
-          url: siteUrl("/")
-        }
-      },
-      {
-        "@type": "FAQPage",
-        mainEntity: s.faqs.map(({ q, a }) => ({
-          "@type": "Question",
-          name: q,
-          acceptedAnswer: { "@type": "Answer", text: a }
-        }))
-      },
-      {
-        "@type": "BreadcrumbList",
-        itemListElement: [
-          { "@type": "ListItem", position: 1, name: "Home", item: siteUrl("/") },
-          { "@type": "ListItem", position: 2, name: "Subjects", item: siteUrl("/subjects") },
-          { "@type": "ListItem", position: 3, name: `${s.subject} Tutoring`, item: siteUrl(path) }
-        ]
-      }
-    ]
-  };
+  // The city pages for this subject, unless the page already lists them.
+  const related = [
+    ...s.related,
+    ...intersectionsForSubjectSlug(s.slug)
+      .map((x) => ({ href: intersectionPath(x), label: `${x.subjectName} tutoring in ${x.city}` }))
+      .filter((x) => !s.related.some((r) => r.href === x.href))
+  ];
 
   return (
     <>
-      <JsonLd data={structuredData} />
+      <JsonLd
+        data={graph(
+          serviceNode({ name: `${s.name} tutoring`, serviceType: s.serviceType, description: s.metaDescription, path }),
+          faqSchema(s.faqs),
+          breadcrumbNode(trail)
+        )}
+      />
 
-      {/* HERO */}
-      <section className="relative isolate overflow-hidden bg-hero pt-40 pb-24 text-ivory">
-        <div className="bg-noise pointer-events-none absolute inset-0 opacity-25" />
-        <div className="bg-radial-gold pointer-events-none absolute inset-0" />
-        <div className="container-luxe relative">
-          <Reveal>
-            {/* breadcrumb */}
-            <nav aria-label="Breadcrumb" className="mb-6 text-sm text-ink-100/70">
-              <Link href="/subjects" className="transition-colors hover:text-gold-300">
-                Subjects
-              </Link>
-              <span className="px-2 text-gold-300/60">/</span>
-              <span className="text-ink-100/90">{s.subject}</span>
-            </nav>
-            <div className="eyebrow text-gold-300">{s.eyebrow}</div>
-            <h1 className="display mt-6 max-w-4xl text-balance text-4xl sm:text-5xl lg:text-6xl">
-              {s.h1}
-            </h1>
-            <p className="mt-6 max-w-2xl text-ink-100/90">{s.heroIntro}</p>
-            <div className="mt-10 flex flex-wrap gap-3">
-              <Link href="/booking" className="btn btn-gold group">
-                Book free consultation
-                <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
-              </Link>
-              <Link href="/contact" className="btn btn-ghost-dark">
-                Talk to us
-              </Link>
-            </div>
-          </Reveal>
-        </div>
-      </section>
+      <BookHeader
+        trail={trail}
+        heading={renderParagraph(s.h1)}
+        intro={renderParagraph(s.intro)}
+        book={s.book}
+        title={code ?? s.name}
+        line={course}
+      />
 
-      {/* WHAT WE COVER */}
-      <section className="relative bg-ivory py-24">
-        <div className="container-luxe">
-          <Reveal>
-            <div className="eyebrow">What we cover</div>
-            <h2 className="display mt-4 max-w-3xl text-4xl text-ink-800 sm:text-5xl">
-              {s.subject}, by course code.
-            </h2>
-          </Reveal>
-          <Stagger className="mt-12 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-            {s.topics.map((t) => (
-              <StaggerItem key={t}>
-                <div className="flex items-start gap-3 rounded-2xl border border-ink-100 bg-ivory-50 p-5 transition-colors hover:border-gold-300">
-                  <Check className="mt-0.5 h-4 w-4 shrink-0 text-gold-500" />
-                  <span className="text-sm text-ink-700">{t}</span>
-                </div>
-              </StaggerItem>
-            ))}
-          </Stagger>
-        </div>
-      </section>
-
-      {/* WHY IT MATTERS */}
-      <section className="relative overflow-hidden bg-ink-50 py-24">
-        <div className="container-luxe">
-          <div className="grid gap-10 lg:grid-cols-[1fr_1.1fr] lg:items-start">
-            <Reveal>
-              <div>
-                <div className="eyebrow">Why it matters</div>
-                <h2 className="display mt-4 text-4xl text-ink-800 sm:text-5xl">{s.whyTitle}</h2>
-              </div>
-            </Reveal>
-            <Reveal delay={0.1}>
-              <div className="space-y-5">
-                {s.whyBody.map((p, i) => (
-                  <p key={i} className="leading-relaxed text-ink-600">
-                    {p}
-                  </p>
-                ))}
-              </div>
-            </Reveal>
-          </div>
-        </div>
-      </section>
-
-      {/* WHAT CHANGES — outcome cards */}
-      <section className="relative bg-ivory py-24">
-        <div className="container-luxe">
-          <Reveal>
-            <div className="mx-auto max-w-3xl text-center">
-              <div className="eyebrow justify-center">What changes</div>
-              <h2 className="display mt-4 text-4xl text-ink-800 sm:text-5xl">
-                Real understanding, <span className="text-gold-300 italic">not a quick patch.</span>
-              </h2>
-            </div>
-          </Reveal>
-          <Stagger className="mt-14 grid gap-6 md:grid-cols-3">
-            {s.outcomes.map((o, i) => (
-              <StaggerItem key={o.title}>
-                <div className="card-luxe h-full">
-                  <div className="font-serif text-3xl text-gold-500">
-                    {String(i + 1).padStart(2, "0")}
-                  </div>
-                  <h3 className="mt-4 font-serif text-2xl text-ink-800">{o.title}</h3>
-                  <p className="mt-3 text-sm leading-relaxed text-ink-600">{o.body}</p>
-                </div>
-              </StaggerItem>
-            ))}
-          </Stagger>
-        </div>
-      </section>
-
-      {/* FAQ */}
-      <section className="relative bg-ink-50 py-24">
-        <div className="container-luxe">
-          <Reveal>
-            <div className="mx-auto max-w-3xl text-center">
-              <div className="eyebrow justify-center">Common questions</div>
-              <h2 className="display mt-4 text-4xl text-ink-800 sm:text-5xl">
-                {s.subject} tutoring, answered.
-              </h2>
-            </div>
-          </Reveal>
-          <Stagger className="mx-auto mt-12 grid max-w-3xl gap-5">
-            {s.faqs.map(({ q, a }) => (
-              <StaggerItem key={q}>
-                <article className="rounded-2xl border border-ink-100 bg-ivory p-7 transition-colors hover:border-gold-300">
-                  <h3 className="font-serif text-xl text-ink-800">{q}</h3>
-                  <p className="mt-3 leading-relaxed text-ink-600">{a}</p>
-                </article>
-              </StaggerItem>
-            ))}
-          </Stagger>
-        </div>
-      </section>
-
-      {/* TUTORING BY CITY — city × subject intersection links */}
-      {cityLinks.length > 0 && (
-        <section className="relative bg-ink-50 py-24">
-          <div className="container-luxe">
-            <Reveal>
-              <div className="eyebrow">{s.subject} tutoring by city</div>
-              <h2 className="display mt-4 text-4xl text-ink-800 sm:text-5xl">
-                {s.subject} tutoring across the GTA
-              </h2>
-            </Reveal>
-            <Stagger className="mt-12 grid gap-6 md:grid-cols-3">
-              {cityLinks.map((c) => {
-                const loc = getLocation(c.citySlug);
-                if (!loc) return null;
-                return (
-                  <StaggerItem key={c.citySlug}>
-                    <Link
-                      href={intersectionPath(c)}
-                      className="group flex h-full flex-col rounded-2xl border border-ink-100 bg-ivory p-7 transition-all duration-500 hover:border-gold-300 hover:shadow-luxe"
-                    >
-                      <div className="eyebrow">{loc.region}</div>
-                      <h3 className="mt-4 font-serif text-2xl text-ink-800">
-                        {s.subject} tutor {loc.city}
-                      </h3>
-                      <span className="mt-auto inline-flex items-center gap-2 pt-6 text-sm font-medium text-gold-600">
-                        Explore
-                        <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
-                      </span>
-                    </Link>
-                  </StaggerItem>
-                );
-              })}
-            </Stagger>
-          </div>
-        </section>
-      )}
-
-      {/* RELATED SUBJECTS — internal linking */}
-      {related.length > 0 && (
-        <section className="relative bg-ivory py-24">
-          <div className="container-luxe">
-            <Reveal>
-              <div className="eyebrow">Explore more subjects</div>
-              <h2 className="display mt-4 text-4xl text-ink-800 sm:text-5xl">Often paired with</h2>
-            </Reveal>
-            <Stagger className="mt-12 grid gap-6 md:grid-cols-3">
-              {related.map((r) => (
-                <StaggerItem key={r.slug}>
-                  <Link
-                    href={`/subjects/${r.slug}`}
-                    className="group flex h-full flex-col rounded-2xl border border-ink-100 bg-ivory-50 p-7 transition-all duration-500 hover:border-gold-300 hover:shadow-luxe"
-                  >
-                    <div className="eyebrow">{r.eyebrow}</div>
-                    <h3 className="mt-4 font-serif text-2xl text-ink-800">{r.subject} tutoring</h3>
-                    <span className="mt-auto inline-flex items-center gap-2 pt-6 text-sm font-medium text-gold-600">
-                      Explore
-                      <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
-                    </span>
-                  </Link>
-                </StaggerItem>
+      <section className="section bg-sand">
+        <div className="wrap grid gap-x-16 gap-y-8 lg:grid-cols-[minmax(0,4fr)_minmax(0,8fr)]">
+          <h2 className="h2">{curly(s.coursesHeading)}</h2>
+          {only?.units ? (
+            <Units units={only.units} className="space-y-5 text-lg" />
+          ) : (
+            <ul>
+              {s.courses.map((c) => (
+                <Course key={c.name} course={c} />
               ))}
-            </Stagger>
-          </div>
-        </section>
-      )}
-
-      {/* CLOSING CTA */}
-      <section className="relative overflow-hidden bg-ink-900 py-24 text-ivory">
-        <div className="bg-radial-gold pointer-events-none absolute inset-0" />
-        <div className="container-luxe relative">
-          <Reveal>
-            <div className="mx-auto max-w-3xl text-center">
-              <h2 className="display text-4xl sm:text-5xl">
-                Start with a free consultation.
-              </h2>
-              <p className="mx-auto mt-6 max-w-xl text-ink-200">
-                A short, honest conversation about where the gap actually is — and a weekly plan
-                you can act on. No pressure, no pitch.
-              </p>
-              <div className="mt-10 flex flex-wrap items-center justify-center gap-4">
-                <Link href="/booking" className="btn btn-gold group">
-                  Book your free consultation
-                  <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
-                </Link>
-                <Link href="/subjects" className="btn btn-ghost-dark">
-                  See all subjects
-                </Link>
-              </div>
-            </div>
-          </Reveal>
+            </ul>
+          )}
         </div>
       </section>
+
+      <WorkedQuestion question={s.question} figure={<Figure />} />
+
+      <section className="section bg-sand">
+        <div className="wrap">
+          <h2 className="h2">{curly(s.notesHeading)}</h2>
+          <div className="mt-8 flex flex-col gap-8 md:flex-row md:gap-12">
+            {s.notes.map((n) => (
+              <div key={n.title} className="max-w-[34rem] md:flex-1">
+                <h3 className="h3">{curly(n.title)}</h3>
+                <p className="mt-2 text-ink-700">{renderParagraph(n.body)}</p>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      <FaqSection heading={`Questions about ${label} tutoring`} items={s.faqs} linksHeading="Related pages" links={related} />
+
+      <CallToAction
+        heading={`Find a tutor for ${label}`}
+        body="Tell us the unit you’re on and when the next test is. We’ll arrange a tutor and a weekly time."
+      />
     </>
   );
 }

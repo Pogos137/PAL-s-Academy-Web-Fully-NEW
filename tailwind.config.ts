@@ -1,86 +1,68 @@
 import type { Config } from "tailwindcss";
 
+// Warm neutrals from paper to charcoal, and one accent. Text on `paper` or `sand`
+// needs ink-500 or darker to pass WCAG AA. On `ink-800`, use ink-300 or lighter.
+const ink = {
+  DEFAULT: "#262620",
+  50: "#F7F4ED",
+  100: "#ECE5D6",
+  200: "#D8CEB9",
+  300: "#B5A98F",
+  400: "#8C806C",
+  500: "#6B6253",
+  600: "#575043",
+  700: "#3D3A31",
+  800: "#262620",
+  900: "#1B1B16"
+};
+
+// Brick red clay. It marks the one thing on a screen that matters: the request
+// button, the page you are on, the course you are pointing at.
+const clay = { DEFAULT: "#A3452B", 100: "#F0DDD1", 200: "#E9C7B4", 300: "#E0A78E", 400: "#D07A58", 600: "#A3452B", 700: "#84351E" };
+
 const config: Config = {
-  content: [
-    "./app/**/*.{ts,tsx}",
-    "./components/**/*.{ts,tsx}",
-    "./lib/**/*.{ts,tsx}"
-  ],
+  content: ["./app/**/*.{ts,tsx}", "./components/**/*.{ts,tsx}", "./lib/**/*.{ts,tsx}"],
   theme: {
     extend: {
       colors: {
-        // Brand emerald (logo color) — kept on the `ink` token so existing class names just work.
-        ink: {
-          DEFAULT: "#0C3D32",
-          50: "#F0F7F4",
-          100: "#DCEDE5",
-          200: "#A8D2BF",
-          300: "#6FB294",
-          400: "#3F8E6F",
-          500: "#226F55",
-          600: "#155843",
-          700: "#114E40",
-          800: "#0C3D32",
-          900: "#082A23"
-        },
-        ivory: {
-          DEFAULT: "#FAF8F4",
-          50: "#FFFDF8",
-          100: "#FAF8F4",
-          200: "#F2EBDB",
-          300: "#E5DBC0"
-        },
+        paper: "#F7F4ED",
+        sand: "#ECE5D6",
+        ink,
+        clay,
+
+        // Older names, still used by the switched-off student portal and admin
+        // console. They point at the current palette so those screens match the
+        // site if PORTAL_ENABLED is turned back on. Don't use them in new code.
+        ivory: { DEFAULT: "#FFFDF9", 50: "#FFFDF9", 100: "#F7F4ED", 200: "#ECE5D6", 300: "#D8CEB9" },
         gold: {
-          DEFAULT: "#C99A2A",
-          50: "#F8EFD0",
-          100: "#EFDDA0",
-          200: "#E2C16D",
-          300: "#D2A648",
-          400: "#C99A2A",
-          500: "#A98223",
-          600: "#8A6A1B",
-          700: "#5E4912"
+          DEFAULT: "#A3452B",
+          50: "#F0DDD1",
+          100: "#F0DDD1",
+          200: "#E9C7B4",
+          300: "#E0A78E",
+          400: "#A3452B",
+          500: "#A3452B",
+          600: "#84351E",
+          700: "#84351E"
         },
-        accent: {
-          rose: "#B45369",
-          sage: "#647E68"
-        }
+        accent: { rose: "#84351E", sage: "#575043" }
       },
       fontFamily: {
-        serif: ["var(--font-serif)", "Georgia", "serif"],
-        sans: ["var(--font-sans)", "ui-sans-serif", "system-ui", "sans-serif"]
+        sans: ["var(--font-sans)", "ui-sans-serif", "system-ui", "sans-serif"],
+        // Headings used to be a serif. The portal still asks for it by name.
+        serif: ["var(--font-sans)", "ui-sans-serif", "system-ui", "sans-serif"],
+        math: ["var(--font-math)", "STIX Two Text", "Cambria", "Times New Roman", "serif"]
       },
-      letterSpacing: {
-        tightish: "-0.015em",
-        wider2: "0.18em"
-      },
+      letterSpacing: { tightish: "-0.01em", wider2: "0.08em" },
       boxShadow: {
-        luxe: "0 30px 80px -20px rgba(8, 42, 35, 0.35)",
-        ring: "inset 0 0 0 1px rgba(201, 154, 42, 0.35)"
-      },
-      backgroundImage: {
-        "grain": "url(\"data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9'/%3E%3CfeColorMatrix values='0 0 0 0 0.04 0 0 0 0 0.24 0 0 0 0 0.20 0 0 0 0.18 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E\")",
-        "radial-gold": "radial-gradient(ellipse at top, rgba(201,154,42,0.18), transparent 60%)",
-        "hero": "linear-gradient(180deg, #082A23 0%, #0C3D32 60%, #114E40 100%)"
+        luxe: "0 8px 24px -12px rgba(38, 38, 32, 0.25)",
+        ring: "inset 0 0 0 1px rgba(163, 69, 43, 0.35)"
       },
       keyframes: {
-        "fade-up": {
-          "0%": { opacity: "0", transform: "translateY(16px)" },
-          "100%": { opacity: "1", transform: "translateY(0)" }
-        },
-        "shimmer": {
-          "0%": { backgroundPosition: "-200% 0" },
-          "100%": { backgroundPosition: "200% 0" }
-        },
-        "float": {
-          "0%, 100%": { transform: "translateY(0)" },
-          "50%": { transform: "translateY(-8px)" }
-        }
+        float: { "0%, 100%": { transform: "translateY(0)" }, "50%": { transform: "translateY(-6px)" } }
       },
       animation: {
-        "fade-up": "fade-up 0.8s cubic-bezier(0.16, 1, 0.3, 1) both",
-        "shimmer": "shimmer 3s linear infinite",
-        "float": "float 6s ease-in-out infinite"
+        float: "float 6s ease-in-out infinite"
       }
     }
   },
