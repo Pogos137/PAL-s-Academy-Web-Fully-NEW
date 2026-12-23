@@ -4,8 +4,6 @@ import { notFound } from "next/navigation";
 import { subjectFigures } from "@/components/figures/subjects";
 import BookHeader from "@/components/sections/BookHeader";
 import CallToAction from "@/components/sections/CallToAction";
-import { faqSchema } from "@/components/sections/FaqList";
-import FaqSection from "@/components/sections/FaqSection";
 import WorkedQuestion from "@/components/sections/WorkedQuestion";
 import JsonLd from "@/components/seo/JsonLd";
 import { curly, renderParagraph } from "@/components/ui/InlineLinks";
@@ -89,7 +87,6 @@ export default function SubjectPage({ params }: { params: Params }) {
     ...s.related,
     ...intersectionsForSubjectSlug(s.slug)
       .map((x) => ({ href: intersectionPath(x), label: `${x.subjectName} tutoring in ${x.city}` }))
-      .filter((x) => !s.related.some((r) => r.href === x.href))
   ];
 
   return (
@@ -97,7 +94,6 @@ export default function SubjectPage({ params }: { params: Params }) {
       <JsonLd
         data={graph(
           serviceNode({ name: `${s.name} tutoring`, serviceType: s.serviceType, description: s.metaDescription, path }),
-          faqSchema(s.faqs),
           breadcrumbNode(trail)
         )}
       />
@@ -126,28 +122,9 @@ export default function SubjectPage({ params }: { params: Params }) {
         </div>
       </section>
 
-      <WorkedQuestion question={s.question} figure={<Figure />} />
+      <WorkedQuestion question={s.question} figure={<Figure />} links={related} />
 
-      <section className="section bg-sand">
-        <div className="wrap">
-          <h2 className="h2">{curly(s.notesHeading)}</h2>
-          <div className="mt-8 flex flex-col gap-8 md:flex-row md:gap-12">
-            {s.notes.map((n) => (
-              <div key={n.title} className="max-w-[34rem] md:flex-1">
-                <h3 className="h3">{curly(n.title)}</h3>
-                <p className="mt-2 text-ink-700">{renderParagraph(n.body)}</p>
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      <FaqSection heading={`Questions about ${label} tutoring`} items={s.faqs} linksHeading="Related pages" links={related} />
-
-      <CallToAction
-        heading={`Find a tutor for ${label}`}
-        body="Tell us the unit you’re on and when the next test is. We’ll arrange a tutor and a weekly time."
-      />
+      <CallToAction heading={`Find a tutor for ${label}`} />
     </>
   );
 }

@@ -1,7 +1,6 @@
 import Link from "next/link";
 import BookCover from "@/components/books/BookCover";
 import CourseList from "@/components/books/CourseList";
-import { ContactButtons } from "@/components/sections/CallToAction";
 import JsonLd from "@/components/seo/JsonLd";
 import { subjects } from "@/lib/courses";
 import { breadcrumbNode, graph } from "@/lib/schema";
@@ -23,8 +22,7 @@ export default function SubjectsPage() {
         <div className="wrap pb-4 pt-12 sm:pt-16 lg:pt-20">
           <h1 className="h1">Subjects and courses</h1>
           <p className="lead mt-5 max-w-[38rem] text-ink-600">
-            We tutor the Ontario curriculum from Grade&nbsp;9 to&nbsp;12, and first&#8209;year university. Look for the course
-            code on your timetable.
+            Every course we tutor, from Grade&nbsp;9 to first&#8209;year university.
           </p>
         </div>
       </section>
@@ -49,28 +47,6 @@ export default function SubjectsPage() {
           </section>
         ))}
       </div>
-
-      <section className="section bg-sand">
-        <div className="wrap">
-          <h2 className="h2">If your course isn&rsquo;t here</h2>
-          <div className="mt-7 grid gap-8 md:grid-cols-2 md:gap-14">
-            <div>
-              <h3 className="h3">Other subjects</h3>
-              <p className="mt-2 max-w-[56ch] text-ink-700">
-                We also tutor Spanish, and first-year economics and sociology. For anything else, call and ask.
-              </p>
-            </div>
-            <div>
-              <h3 className="h3">College and workplace courses</h3>
-              <p className="mt-2 max-w-[56ch] text-ink-700">
-                The courses above are university stream. If your code ends in C, M, O or E, tell us which one it is and
-                we&rsquo;ll check for a tutor.
-              </p>
-            </div>
-          </div>
-          <ContactButtons className="mt-10" />
-        </div>
-      </section>
     </>
   );
 }

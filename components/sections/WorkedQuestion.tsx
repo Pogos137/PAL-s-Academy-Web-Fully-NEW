@@ -1,12 +1,21 @@
 import type { ReactNode } from "react";
 import OpenBook from "@/components/books/OpenBook";
+import SeeAlso from "@/components/sections/SeeAlso";
 import { renderParagraph } from "@/components/ui/InlineLinks";
 import Tex from "@/components/ui/Tex";
 import type { WorkedQuestion as Question } from "@/lib/worked-questions";
 import { cn } from "@/lib/utils";
 
 /** One solved question on the two pages of a textbook: question on the left, working on the right. */
-export default function WorkedQuestion({ question, figure }: { question: Question; figure?: ReactNode }) {
+export default function WorkedQuestion({
+  question,
+  figure,
+  links
+}: {
+  question: Question;
+  figure?: ReactNode;
+  links: { href: string; label: string }[];
+}) {
   const hasMath = question.steps.some((s) => s.math);
   return (
     <section className="section">
@@ -48,6 +57,7 @@ export default function WorkedQuestion({ question, figure }: { question: Questio
             </>
           }
         />
+        <SeeAlso links={links} className="mt-12 md:mt-16" />
       </div>
     </section>
   );

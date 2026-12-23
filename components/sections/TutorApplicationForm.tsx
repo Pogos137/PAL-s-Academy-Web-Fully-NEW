@@ -3,7 +3,6 @@
 import { useState } from "react";
 import FormSent from "@/components/sections/FormSent";
 import Choices from "@/components/ui/Choices";
-import PhoneLink from "@/components/ui/PhoneLink";
 import { RESUME_HELP, RESUME_MAX_BYTES, RESUME_PROBLEM } from "@/lib/resume";
 import { EMAIL } from "@/lib/site";
 
@@ -52,9 +51,7 @@ export default function TutorApplicationForm() {
 
   if (status === "sent") {
     return (
-      <FormSent title="Thanks. We have your application.">
-        If your subjects match what our students need, we&rsquo;ll contact you within 7 business days.
-      </FormSent>
+      <FormSent title="Thanks. We have your application." />
     );
   }
 
@@ -160,9 +157,8 @@ export default function TutorApplicationForm() {
           <div className="rounded-[3px] border-2 border-clay-600 p-4">
             <p className="font-bold">Your application did not go through.</p>
             <p className="mt-1 text-ink-700">
-              Nothing you typed has been lost. Try again in a minute, email it to{" "}
-              <a href={emailHref} className="link break-words">{EMAIL}</a>, or call{" "}
-              <PhoneLink plain className="link whitespace-nowrap" />.
+              Please try again, or email it to{" "}
+              <a href={emailHref} className="link break-words">{EMAIL}</a>.
             </p>
           </div>
         )}

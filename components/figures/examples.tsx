@@ -18,7 +18,7 @@ function EnergyLevels() {
   const Y = (kj: number) => 46 - kj * 0.76;
   const levels: [number, string][] = [[0, "C + O_2"], [-110.5, "CO + ½ O_2"], [-393.5, "CO_2"]];
   return (
-    <Figure label="Energy level diagram. Carbon and oxygen sit at the top, carbon monoxide 110.5 kilojoules lower, and carbon dioxide 393.5 kilojoules below the start.">
+    <Figure h={356} label="Energy level diagram. Carbon and oxygen sit at the top, carbon monoxide 110.5 kilojoules lower, and carbon dioxide 393.5 kilojoules below the start.">
       {levels.map(([kj, name]) => (
         <g key={name}>
           <path d={`M20 ${Y(kj)}H500`} {...thin} />
@@ -31,7 +31,6 @@ function EnergyLevels() {
       <text x="414" y={Y(-55) + 6} fontWeight="700" fill={CLAY}>?</text>
       <Arrow from={[400, Y(-110.5) + 4]} to={[400, Y(-393.5) - 4]} />
       <text x="414" y={Y(-250)}>−283.0 kJ</text>
-      <text x="260" y="384" textAnchor="middle">Both routes down end at the same place.</text>
     </Figure>
   );
 }

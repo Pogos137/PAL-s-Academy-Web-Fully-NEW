@@ -10,7 +10,7 @@ function LimitingReagent() {
   const H2 = ({ x, y }: { x: number; y: number }) => (<><H x={x} y={y} /><H x={x + 24} y={y} /></>);
   const Water = ({ x, y }: { x: number; y: number }) => (<><H x={x - 23} y={y + 19} /><H x={x + 23} y={y + 19} /><O x={x} y={y} /></>);
   return (
-    <Figure h={340} label="Four hydrogen molecules and one oxygen molecule react to make two water molecules, with two hydrogen molecules left over.">
+    <Figure h={300} label="Four hydrogen molecules and one oxygen molecule react to make two water molecules, with two hydrogen molecules left over.">
       <H2 x={34} y={50} /><H2 x={118} y={76} /><H2 x={30} y={128} /><H2 x={120} y={158} />
       <O x={62} y={216} /><O x={102} y={216} />
       <Arrow from={[212, 134]} to={[292, 134]} />
@@ -18,7 +18,6 @@ function LimitingReagent() {
       <H2 x={346} y={168} /><H2 x={432} y={206} />
       <text x="94" y="286" textAnchor="middle" fontWeight="700"><Formula>4 H_2 and 1 O_2</Formula></text>
       <text x="410" y="286" textAnchor="middle" fontWeight="700"><Formula>2 H_2O, with 2 H_2 left</Formula></text>
-      <text x="260" y="328" textAnchor="middle">The oxygen runs out first.</text>
     </Figure>
   );
 }

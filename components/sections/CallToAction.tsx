@@ -17,13 +17,13 @@ export function ContactButtons({ className }: { className?: string }) {
 }
 
 /** Closes subject and city pages. */
-export default function CallToAction({ heading, body }: { heading: string; body: string }) {
+export default function CallToAction({ heading }: { heading: string }) {
   return (
     <section className="bg-sand">
       <div className="wrap flex flex-col gap-8 py-14 lg:flex-row lg:items-center lg:justify-between lg:py-20">
         <div className="max-w-xl">
           <h2 className="h2">{renderParagraph(heading)}</h2>
-          <p className="mt-3 text-lg text-ink-700">{renderParagraph(body)}</p>
+          <p className="mt-3 text-lg text-ink-700">We reply within 24 hours.</p>
         </div>
         <ContactButtons className="shrink-0" />
       </div>

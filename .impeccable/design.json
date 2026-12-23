@@ -184,10 +184,12 @@
       "Let the layout do the explaining. Leave out labels that repeat it.",
       "Check every page at 320, 390, 768 and 1440 pixels wide.",
       "Keep contrast at 4.5:1 or better, focus visible, and `prefers-reduced-motion` respected.",
-      "Write plainly, in Canadian spelling: what we do, for whom, and what to do next."
+      "Write plainly, in Canadian spelling: what we do, for whom, and what to do next.",
+      "Say it once, in one or two short sentences. Then stop."
     ],
     "donts": [
       "Don't use em dashes, slogans, jokes or \"not X but Y\" lines.",
+      "Don't explain how we teach or why it works. List the course, the units and the next step.",
       "Don't publish prices, results, ratings, student numbers or guarantees.",
       "Don't write about admissions, prerequisites, course choice or other outside facts.",
       "Don't use coloured tags, gradients, coloured side stripes, icon-and-heading card grids or fold-out FAQs."

@@ -13,8 +13,7 @@ const links = [
 export default function NotFound() {
   return (
     <section className="wrap py-16 sm:py-24">
-      <h1 className="h1">We can&rsquo;t find that page</h1>
-      <p className="lead mt-5 max-w-xl text-ink-600">The address may be wrong, or the page may have moved. Try one of these.</p>
+      <h1 className="h1">Page not found</h1>
       <ul className="mt-6">
         {links.map((l) => (
           <li key={l.href} className="py-1.5 text-lg">

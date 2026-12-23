@@ -65,8 +65,7 @@ export default function LeadForm({ source = "contact" }: { source?: string }) {
   if (status === "sent") {
     return (
       <FormSent title="Thanks. We have your request.">
-        We will call or email you within 24 hours. If you would rather not wait, call{" "}
-        <PhoneLink plain className="link whitespace-nowrap" />.
+        We will call or email you within 24 hours.
       </FormSent>
     );
   }

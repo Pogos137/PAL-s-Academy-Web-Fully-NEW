@@ -29,8 +29,8 @@ The student portal and admin console are in this repository but switched off.
 
 Capable, plain-spoken, calm.
 
-Write like a good teacher talking to a parent: short sentences, the actual name of the course and the unit, and the
-next step. Show competence with a solved question or a list of what a unit covers. Don't claim it with adjectives.
+Professional and straight to the point. Give the name of the course, the unit and the next step, in as few words as
+possible. Show competence with a solved question or a list of what a unit covers. Don't claim it with adjectives.
 
 ## Anti-references
 
@@ -48,7 +48,7 @@ next step. Show competence with a solved question or a list of what a unit cover
    belong to schools and universities.
 5. **One page per search.** Each course, subject and city has one page that owns it. Don't write two pages for the
    same words.
-6. **Keep it simple.** If a section doesn't help someone decide or get in touch, leave it out.
+6. **Keep it short.** If a section or a sentence doesn't help someone decide or get in touch, leave it out.
 
 ## Accessibility & Inclusion
 

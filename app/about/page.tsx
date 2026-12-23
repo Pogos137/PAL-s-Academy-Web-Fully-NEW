@@ -15,15 +15,15 @@ export const metadata = buildMetadata({
 const steps = [
   {
     title: "Call or send a request",
-    body: "Tell us the grade, the course and what is going wrong. If there’s a test coming up, tell us the date."
+    body: "Tell us the grade and the course."
   },
   {
     title: "We arrange a tutor and a time",
-    body: "We’ll suggest one-on-one or a small group, find a tutor for the course and agree on a weekly time."
+    body: "One-on-one or in a small group, at the same time every week."
   },
   {
     title: "Lessons start",
-    body: "The student joins from a laptop or tablet. The tutor works from the class outline, notes and returned tests, so lessons match what’s happening at school."
+    body: "60 minutes online, on the course the student is taking at school."
   }
 ];
 
@@ -36,13 +36,8 @@ export default function AboutPage() {
         <div>
           <h1 className="h1">About PAL&rsquo;s Academy</h1>
           <p className="lead mt-6 max-w-[36rem] text-ink-600">
-            We&rsquo;re an online tutoring agency for students in Toronto and across the GTA. We help students raise their
-            grades through weekly lessons, and we help them with their homework.
-          </p>
-          <p className="mt-5 max-w-[36rem] text-lg text-ink-700">
-            Lessons are for students in Grade&nbsp;9 to&nbsp;12 and first&#8209;year university, whether they&rsquo;re
-            catching up on a unit they missed or doing well and aiming higher. The tutor teaches the course the student is
-            taking now, in the order their own teacher is covering it.
+            We&rsquo;re an online tutoring agency for students in Toronto and the GTA. We help students raise their grades
+            and keep up with their homework.
           </p>
         </div>
         <div className="relative aspect-[4/3] overflow-hidden rounded-[3px] lg:aspect-[5/6]">

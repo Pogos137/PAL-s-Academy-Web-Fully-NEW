@@ -31,8 +31,7 @@ function details(rows: [label: string, value: unknown][]) {
 export function leadConfirmationHTML(name: string) {
   return wrap(
     h(`Thanks, ${escapeHtml(name)}. We have your request.`) +
-      p("We will call or email you within 24 hours to talk about the course and arrange a tutor.") +
-      p("If you would rather not wait, call us at (437) 777-4828 or reply to this email.")
+      p("We will call or email you within 24 hours.")
   );
 }
 
@@ -55,7 +54,7 @@ export function adminLeadHTML(data: Record<string, unknown>) {
 export function applicationConfirmationHTML(name: string) {
   return wrap(
     h(`Thanks, ${escapeHtml(name)}. We have your application.`) +
-      p("If your subjects match what our students need, we will contact you within 7 business days to arrange an interview.")
+      p("If it is a good fit, we will contact you within 7 business days.")
   );
 }
 

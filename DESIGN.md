@@ -135,10 +135,11 @@ No glass, glows, gradient text or floating shadows. Corners are 2 to 3 pixels.
   aspirin molecule, waves through two slits, a sunflower's spiral, coin tosses, a search tree, quotation marks.
 - **BookHeader:** the top of a subject page. The cover stands on the edge of the next section and its ribbon hangs over.
 - **OpenBook, WorkedQuestion:** a real question on the left page with its diagram and the usual mistake, and the
-  solution line by line on the right. The answer is underlined twice.
+  solution line by line on the right. One short note under each line. The answer is underlined twice.
+- **SeeAlso:** one row of links under a worked question. Leave out anything the page already links to.
 - **CourseList:** grade, course, a row of dots, course code. Driven by `lib/courses.ts`.
 - **Figures** (`components/figures/`): drawn in code. Every number in them must be right.
-- **FaqList:** questions and answers side by side, always open.
+- **FaqList:** questions and answers side by side, always open. Only on the FAQ page.
 - **ContactButtons, PhoneLink:** "Request a tutor" beside the phone number. A phone dials. A computer goes to the
   contact page, because most computers do nothing with a phone link.
 - **Forms:** labels above fields, chips for multiple choice (`Choices`), and `FormSent` afterwards. A failed send
@@ -157,9 +158,11 @@ old class names such as `btn-gold` and `card-luxe`, which now point at this pale
 - Check every page at 320, 390, 768 and 1440 pixels wide.
 - Keep contrast at 4.5:1 or better, focus visible, and `prefers-reduced-motion` respected.
 - Write plainly, in Canadian spelling: what we do, for whom, and what to do next.
+- Say it once, in one or two short sentences. Then stop.
 
 **Don't**
 - Don't use em dashes, slogans, jokes or "not X but Y" lines.
+- Don't explain how we teach or why it works. List the course, the units and the next step.
 - Don't publish prices, results, ratings, student numbers or guarantees.
 - Don't write about admissions, prerequisites, course choice or other outside facts.
 - Don't show "last updated" dates.

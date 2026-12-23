@@ -10,11 +10,7 @@ export default function RequestSection({ source }: { source: string }) {
       <div className="wrap grid gap-10 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-16">
         <div>
           <h2 className="h2">Request a tutor</h2>
-          <p className="mt-4 max-w-md text-lg text-ink-700">
-            Tell us the grade, the course and what is going wrong. We will call or email you back to arrange a tutor and a
-            weekly time.
-          </p>
-          <p className="mt-8">
+          <p className="mt-6">
             <PhoneLink className="text-3xl font-bold tracking-tightish hover:text-clay-700" />
           </p>
           <p className="mt-2">

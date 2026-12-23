@@ -7,24 +7,24 @@ import { breadcrumbNode, graph } from "@/lib/schema";
 import { buildMetadata } from "@/lib/seo";
 
 export const metadata = buildMetadata({
-  title: "Online Tutoring Jobs in the GTA",
+  title: "Tutoring Careers in the GTA",
   description:
-    "Tutor high school and first-year university students online with PAL's Academy. Math, sciences, French and computer science. Apply here.",
+    "Work with PAL's Academy as an online tutor in math, science, computer science or French. See the requirements and apply.",
   path: "/careers"
 });
 
 const work = [
-  "60-minute online lessons, one-on-one or with a group of three or four",
-  "The same students at the same time each week",
-  "Lessons built on the student’s own course outline and tests",
-  "Payment for each lesson you teach"
+  "60-minute online lessons",
+  "One-on-one or groups of three or four",
+  "The same students every week",
+  "Paid per lesson"
 ];
 
 const needs = [
   "A strong mark in the course you want to teach",
-  "The patience to explain something a second and third way",
-  "A quiet place, good internet and a way to write on screen",
-  "A weekly schedule you can keep for a whole term"
+  "Reliable internet and a way to write on screen",
+  "A regular weekly schedule",
+  "Preferably, a degree in the subject or a related area"
 ];
 
 const line = "border-t border-ink-300 py-3.5 text-lg leading-snug first:border-0 first:pt-0";
@@ -32,14 +32,13 @@ const line = "border-t border-ink-300 py-3.5 text-lg leading-snug first:border-0
 export default function CareersPage() {
   return (
     <>
-      <JsonLd data={graph(breadcrumbNode([{ name: "Teach with us", path: "/careers" }]))} />
+      <JsonLd data={graph(breadcrumbNode([{ name: "Careers", path: "/careers" }]))} />
 
       <section className="wrap grid items-center gap-x-16 gap-y-10 pb-16 pt-12 sm:pb-20 sm:pt-16 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] lg:pb-24 lg:pt-20">
         <div>
-          <h1 className="h1">Teach with us</h1>
+          <h1 className="h1">Teaching at PAL&rsquo;s&nbsp;Academy</h1>
           <p className="lead mt-6 max-w-[35rem] text-ink-600">
-            We&rsquo;re looking for tutors in math, statistics, chemistry, physics, biology, computer science and French.
-            Lessons are online and you set your own hours. University students and graduates are welcome.
+            If you would like to work with us, apply below.
           </p>
           <a href="#apply" className="btn btn-primary mt-9 w-full sm:w-auto">
             Apply
@@ -70,22 +69,17 @@ export default function CareersPage() {
             </ul>
           </div>
           <div>
-            <h2 className="h2">What you need</h2>
+            <h2 className="h2">Requirements</h2>
             <ul className="mt-7">
               {needs.map((i) => (
                 <li key={i} className={line}>
                   {i}
                 </li>
               ))}
-              <li className={line}>
-                <strong>Preferably:</strong> a degree in the subject, or area of the subject, you would like to teach
-              </li>
             </ul>
             <p className="mt-5 max-w-[62ch] text-ink-700">
-              <strong className="text-ink-800">Still working on your degree?</strong> You can apply. If you&rsquo;re partway
-              through a bachelor&rsquo;s, master&rsquo;s or PhD, you can teach a subject you&rsquo;ve already done well in at
-              university. For example, a student in life sciences with good grades in their university biology courses can
-              teach biology.
+              A degree isn&rsquo;t required if you&rsquo;re still in your bachelor&rsquo;s, master&rsquo;s or PhD and have
+              strong university marks in the subject.
             </p>
           </div>
         </div>
@@ -96,8 +90,7 @@ export default function CareersPage() {
           <div>
             <h2 className="h2">Apply</h2>
             <p className="mt-4 max-w-md text-lg text-ink-700">
-              If your subjects match what our students need, we&rsquo;ll contact you within 7 business days. The next step is
-              a short video interview where you teach us one topic.
+              If it&rsquo;s a good fit, we&rsquo;ll contact you within 7 business days.
             </p>
           </div>
           <FormPanel className="bg-sand">

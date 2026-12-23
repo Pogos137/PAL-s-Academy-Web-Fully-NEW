@@ -3,7 +3,6 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import BookStack from "@/components/books/BookStack";
 import CallToAction, { ContactButtons } from "@/components/sections/CallToAction";
-import FaqList, { faqSchema } from "@/components/sections/FaqList";
 import JsonLd from "@/components/seo/JsonLd";
 import { curly, renderParagraph } from "@/components/ui/InlineLinks";
 import { subjects } from "@/lib/courses";
@@ -100,7 +99,6 @@ export default function CityPage({ params }: { params: Params }) {
       <JsonLd
         data={graph(
           serviceNode({ name: `Tutoring in ${l.city}`, serviceType: "Tutoring", description: l.metaDescription, path, city: l.city }),
-          faqSchema(l.faqs),
           breadcrumbNode([{ name: `Tutoring in ${l.city}`, path }])
         )}
       />
@@ -124,26 +122,12 @@ export default function CityPage({ params }: { params: Params }) {
       </section>
 
       <section className="section">
-        <div className="wrap">
-          <h2 className="h2">{curly(l.notesHeading)}</h2>
-          <div className="mt-8 flex flex-col gap-8 md:flex-row md:gap-14">
-            {l.notes.map((n) => (
-              <div key={n.title} className="max-w-[36rem] md:flex-1">
-                <h3 className="h3">{curly(n.title)}</h3>
-                <p className="mt-2 text-ink-700">{renderParagraph(n.body)}</p>
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      <section className="section bg-sand">
         <div className="wrap grid gap-x-16 gap-y-8 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
           <div>
             <h2 className="h2">{l.city} schools</h2>
-            <p className="mt-4 max-w-md text-lg text-ink-700">{renderParagraph(l.schoolsIntro)}</p>
-            <p className="mt-4 max-w-md text-base text-ink-600">
-              This isn&rsquo;t a full list, and PAL&rsquo;s Academy isn&rsquo;t connected with any school or board.
+            <p className="mt-4 max-w-md text-lg text-ink-700">
+              We take students from any high school in {l.city}. The schools listed aren&rsquo;t connected with PAL&rsquo;s
+              Academy.
             </p>
           </div>
           {l.areas && <Areas areas={l.areas} />}
@@ -151,31 +135,7 @@ export default function CityPage({ params }: { params: Params }) {
         </div>
       </section>
 
-      <section className="section">
-        <div className="wrap">
-          <h2 className="h2">Questions about tutoring in {l.city}</h2>
-          <div className="mt-8">
-            <FaqList items={l.faqs} />
-          </div>
-          <p className="mt-7 text-ink-700">
-            We also tutor students in{" "}
-            {l.nearby.map((slug, i) => (
-              <span key={slug}>
-                {i > 0 && (i === l.nearby.length - 1 ? " and " : ", ")}
-                <Link href={`/tutoring/${slug}`} className="link">
-                  {getLocation(slug)?.city}
-                </Link>
-              </span>
-            ))}
-            .
-          </p>
-        </div>
-      </section>
-
-      <CallToAction
-        heading={`Find a tutor in ${l.city}`}
-        body="Tell us the school, the course and the date of the next test. We’ll arrange a tutor and a weekly time."
-      />
+      <CallToAction heading={`Find a tutor in ${l.city}`} />
     </>
   );
 }
