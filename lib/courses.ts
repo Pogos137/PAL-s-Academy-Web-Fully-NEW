@@ -21,6 +21,8 @@ const bio = "/subjects/biology-tutoring";
 const stats = "/subjects/data-management-tutoring";
 const fr = "/subjects/french-tutoring";
 const cs = "/subjects/computer-science-tutoring";
+const uniMath = "/subjects/university-math-tutoring";
+export const SCIENCE_HREF = "/subjects/science-tutoring";
 
 const G9 = "Grade 9";
 const G10 = "Grade 10";
@@ -39,8 +41,8 @@ export const subjects: Subject[] = [
       { grade: G11, name: "Functions", code: "MCR3U", href: math },
       { grade: G12, name: "Advanced Functions", code: "MHF4U", href: "/subjects/advanced-functions-tutoring" },
       { grade: G12, name: "Calculus and Vectors", code: "MCV4U", href: "/subjects/calculus-vectors-tutoring" },
-      { grade: U, name: "Calculus", href: "/subjects/calculus-vectors-tutoring" },
-      { grade: U, name: "Linear algebra", href: math }
+      { grade: U, name: "Calculus", href: uniMath },
+      { grade: U, name: "Linear algebra", href: uniMath }
     ]
   },
   {
@@ -48,8 +50,8 @@ export const subjects: Subject[] = [
     name: "Chemistry",
     href: chem,
     courses: [
-      { grade: G9, name: "Science", code: "SNC1W", href: chem },
-      { grade: G10, name: "Science", code: "SNC2D", href: chem },
+      { grade: G9, name: "Science", code: "SNC1W", href: SCIENCE_HREF },
+      { grade: G10, name: "Science", code: "SNC2D", href: SCIENCE_HREF },
       { grade: G11, name: "Chemistry", code: "SCH3U", href: chem },
       { grade: G12, name: "Chemistry", code: "SCH4U", href: "/subjects/sch4u-chemistry-tutoring" },
       { grade: U, name: "General and organic chemistry", href: "/subjects/university-chemistry-tutoring" }
@@ -62,7 +64,7 @@ export const subjects: Subject[] = [
     courses: [
       { grade: G11, name: "Physics", code: "SPH3U", href: phys },
       { grade: G12, name: "Physics", code: "SPH4U", href: "/subjects/sph4u-physics-tutoring" },
-      { grade: U, name: "Physics", href: phys }
+      { grade: U, name: "Physics", href: "/subjects/university-physics-tutoring" }
     ]
   },
   {

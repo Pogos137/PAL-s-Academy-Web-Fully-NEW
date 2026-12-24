@@ -1,6 +1,6 @@
 import { Arrow, Axes, CLAY, Curve, Dot, Figure, Formula, Guide, INK, plot } from "@/components/figures/kit";
 
-// Figures for the worked examples on the city and subject pages.
+// Figures for the worked examples on the pages for one subject in one city.
 
 const PAGE = "#FFFDF9";
 const SAND = "#ECE5D6";
@@ -203,6 +203,87 @@ function Spring() {
   );
 }
 
-export const exampleFigures = { EnergyLevels, Collision, Identity, Burette, Circuit, Theatre, GalvanicCell, Spring };
+/* Vaughan math: y = x³ - 2x² - 5x + 6, with the parts below the axis in clay. */
+function Inequality() {
+  const f = (x: number) => x ** 3 - 2 * x * x - 5 * x + 6;
+  const X = (x: number) => 222 + x * 64;
+  const Y = (y: number) => 196 - y * 14;
+  return (
+    <Figure label="The graph of a cubic that crosses the x-axis in three places, marked with question marks. It is below the axis to the left of the first one, and between the other two.">
+      <Axes d={`M14 196H506M${X(0)} 12V388`} />
+      <Curve d={plot(f, -2, 1, X, Y)} />
+      <Curve d={plot(f, 3, 3.79, X, Y)} />
+      <Curve d={plot(f, -2.62, -2, X, Y)} color={CLAY} />
+      <Curve d={plot(f, 1, 3, X, Y)} color={CLAY} />
+      {[-2, 1, 3].map((x) => <Dot key={x} x={X(x)} y={196} />)}
+      <g fontWeight="700" fontSize="22" fill={CLAY}>
+        <text x={X(-2) + 12} y="226">?</text>
+        <text x={X(1) - 12} y="226" textAnchor="end">?</text>
+        <text x={X(3) + 12} y="226">?</text>
+      </g>
+      <text x={X(2.1)} y={Y(-4.06) + 32} textAnchor="middle" fontWeight="700">below the axis</text>
+    </Figure>
+  );
+}
+
+/* Toronto biology: the first codon is filled in, the way a worksheet starts you off. */
+function Codons() {
+  const dna = ["TAC", "GGT", "CTA", "ATT"];
+  return (
+    <Figure h={330} label="A strand of DNA reads TAC, GGT, CTA, ATT. The first codon is worked out: TAC becomes AUG, which is methionine. The other three are question marks.">
+      {dna.map((codon, i) => {
+        const x = 76 + i * 104;
+        const known = i === 0;
+        return (
+          <g key={codon} textAnchor="middle">
+            <rect x={x} y="16" width="96" height="50" fill={PAGE} stroke={INK} strokeWidth="3" />
+            <text x={x + 48} y="50" fontSize="25" fontWeight="700" letterSpacing="5">{codon}</text>
+            <Arrow from={[x + 48, 74]} to={[x + 48, 108]} width={3} />
+            <rect x={x} y="116" width="96" height="50" fill={SAND} stroke={INK} strokeWidth="3" />
+            <text x={x + 48} y="150" fontSize="25" fontWeight="700" letterSpacing={known ? 5 : 0} fill={known ? INK : CLAY}>{known ? "AUG" : "?"}</text>
+            <Arrow from={[x + 48, 174]} to={[x + 48, 208]} width={3} />
+            <circle cx={x + 48} cy="254" r="38" fill={known ? CLAY : PAGE} stroke={known ? CLAY : INK} strokeWidth="3" />
+            <text x={x + 48} y="262" fontSize="22" fontWeight="700" fill={known ? PAGE : CLAY}>{known ? "Met" : "?"}</text>
+          </g>
+        );
+      })}
+      <text x="66" y="36" textAnchor="end">DNA</text>
+      <text x="66" y="60" textAnchor="end">3′</text>
+      <text x="504" y="48">5′</text>
+      <text x="66" y="136" textAnchor="end">mRNA</text>
+      <text x="66" y="160" textAnchor="end">5′</text>
+      <text x="504" y="148">3′</text>
+      <text x="282" y="322" textAnchor="middle">amino acids</text>
+    </Figure>
+  );
+}
+
+/* Mississauga biology: squares are male, circles are female, and the filled one has the condition. */
+function Pedigree() {
+  const child = (x: number, male: boolean, affected = false) => (
+    <g key={x}>
+      <path d={`M${x} 162V200`} {...thin} />
+      {male
+        ? <rect x={x - 28} y="200" width="56" height="56" fill={PAGE} stroke={INK} strokeWidth="3" />
+        : <circle cx={x} cy="228" r="29" fill={affected ? CLAY : PAGE} stroke={affected ? CLAY : INK} strokeWidth="3" />}
+    </g>
+  );
+  return (
+    <Figure h={330} label="A pedigree. Two parents without the condition have four children: a son, a daughter who has the condition, another son and another daughter.">
+      <path d="M198 76H322M260 76V162M110 162H410" {...thin} />
+      <rect x="142" y="48" width="56" height="56" fill={PAGE} stroke={INK} strokeWidth="3" />
+      <circle cx="350" cy="76" r="29" fill={PAGE} stroke={INK} strokeWidth="3" />
+      <text x="170" y="34" textAnchor="middle">Father</text>
+      <text x="350" y="34" textAnchor="middle">Mother</text>
+      {child(110, true)}{child(210, false, true)}{child(310, true)}{child(410, false)}
+      <text x="210" y="290" textAnchor="middle" fontWeight="700" fill={CLAY}>has the</text>
+      <text x="210" y="312" textAnchor="middle" fontWeight="700" fill={CLAY}>condition</text>
+    </Figure>
+  );
+}
+
+export const exampleFigures = {
+  EnergyLevels, Collision, Identity, Burette, Circuit, Theatre, GalvanicCell, Spring, Inequality, Codons, Pedigree
+};
 
 export type ExampleFigure = keyof typeof exampleFigures;

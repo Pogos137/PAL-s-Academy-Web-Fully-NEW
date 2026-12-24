@@ -1,3 +1,4 @@
+import type { CoverDesign } from "@/components/books/CoverArt";
 import type { SubjectFigure } from "@/components/figures/subjects";
 import type { SubjectKey } from "@/lib/courses";
 import type { WorkedQuestion } from "@/lib/worked-questions";
@@ -13,7 +14,8 @@ import type { WorkedQuestion } from "@/lib/worked-questions";
 //
 // Each search term belongs to one page: general terms ("chemistry tutor") to the
 // subject page, course codes ("SCH4U") to the course page, and anything with a city
-// in it to /tutoring. Don't put a city in a title here.
+// in it to /tutoring. Don't put a city in a title here, except on the first-year
+// university pages, which have no city version.
 
 export type Unit = { name: string; text: string };
 
@@ -35,6 +37,8 @@ export type SubjectContent = {
   serviceType: string;
   /** Which book from the homepage pile this page belongs to. Sets the cover colour. */
   book: SubjectKey;
+  /** The drawing on the cover, when it isn't the subject's usual one. */
+  art?: CoverDesign;
   figure: SubjectFigure;
   metaTitle: string;
   metaDescription: string;
@@ -54,12 +58,12 @@ export const subjects: SubjectContent[] = [
     serviceType: "Chemistry tutoring",
     book: "chemistry",
     figure: "LimitingReagent",
-    metaTitle: "Chemistry Tutor, Grade 11 to University",
+    metaTitle: "Online Chemistry Tutor in Ontario | SCH3U",
     metaDescription:
-      "Online chemistry tutoring for SCH3U, SCH4U and first-year university. One-on-one or in a small group, 60 minutes a week. Call (437) 777-4828.",
+      "Online chemistry tutoring for Ontario students in SCH3U, SCH4U and first-year university. One-on-one or small group, 60 minutes a week. (437) 777-4828.",
     h1: "Chemistry tutoring for Grade 11 to first-year university",
     intro:
-      "Online lessons in SCH3U, SCH4U and first-year chemistry, one-on-one or in a small group.",
+      "Online lessons for Ontario students in SCH3U, SCH4U and first-year chemistry, one-on-one or in a small group.",
     coursesHeading: "Chemistry courses we tutor",
     courses: [
       {
@@ -97,8 +101,8 @@ export const subjects: SubjectContent[] = [
         text: "General chemistry and introductory organic."
       },
       {
-        code: "SNC1W",
         name: "Grade 9 and 10 Science",
+        href: "/subjects/science-tutoring",
         text: "Biology, chemistry, physics and earth science in SNC1W and SNC2D."
       }
     ],
@@ -136,6 +140,64 @@ export const subjects: SubjectContent[] = [
     related: [
       { label: "Biology", href: "/subjects/biology-tutoring" },
       { label: "Physics", href: "/subjects/physics-tutoring" }
+    ]
+  },
+  {
+    slug: "science-tutoring",
+    name: "Science",
+    subject: "Science",
+    serviceType: "Grade 9 and 10 science tutoring",
+    book: "chemistry",
+    art: "science",
+    figure: "BohrRutherford",
+    metaTitle: "Science Tutor | Grade 9 and 10, SNC1W, SNC2D",
+    metaDescription:
+      "Online science tutoring for Grade 9 and 10 students in Toronto and the GTA: biology, chemistry, physics and earth science. Call (437) 777-4828.",
+    h1: "Science tutoring for Grade 9 and 10",
+    intro:
+      "Online lessons in SNC1W and SNC2D for students in Toronto and the GTA, one-on-one or in a small group.",
+    coursesHeading: "Science courses we tutor",
+    courses: [
+      {
+        code: "SNC1W",
+        name: "Grade 9 Science",
+        units: [
+          { name: "Ecosystems and climate change", text: "Cycles of matter, the flow of energy, photosynthesis and human impact." },
+          { name: "The nature of matter", text: "Atoms, the periodic table, elements and compounds." },
+          { name: "Electricity", text: "Static charge, current, voltage, resistance and circuits." },
+          { name: "Space exploration", text: "The Sun, the solar system and the universe." }
+        ]
+      },
+      {
+        code: "SNC2D",
+        name: "Grade 10 Science",
+        units: [
+          { name: "Tissues, organs and systems", text: "Cell division, specialized cells and organ systems." },
+          { name: "Chemical reactions", text: "Naming compounds, balancing equations, acids and bases." },
+          { name: "Climate change", text: "The greenhouse effect, and how heat moves through air and water." },
+          { name: "Light and optics", text: "Reflection, refraction, mirrors and lenses." }
+        ]
+      }
+    ],
+    question: {
+      course: "SNC1W",
+      topic: "a Bohr-Rutherford diagram",
+      question:
+        "An atom of magnesium has an atomic number of 12 and a mass number of 24. Complete its Bohr-Rutherford diagram.",
+      steps: [
+        { math: "12 protons", text: "The atomic number is the number of protons." },
+        { math: "24 − 12 = 12 neutrons", text: "The mass number counts protons and neutrons together." },
+        { math: "12 electrons", text: "An atom is neutral, so it has as many electrons as protons." },
+        { math: "2,  8,  2", text: "Fill the shells from the inside. The first holds 2 and the second holds 8, which leaves 2." }
+      ],
+      answer: "12 protons and 12 neutrons, with electrons in shells of 2, 8 and 2",
+      watch: "Drawing 24 neutrons. Subtract the protons first."
+    },
+    related: [
+      { label: "Chemistry", href: "/subjects/chemistry-tutoring" },
+      { label: "Physics", href: "/subjects/physics-tutoring" },
+      { label: "Biology", href: "/subjects/biology-tutoring" },
+      { label: "Grade 9 and 10 math", href: "/subjects/math-tutoring" }
     ]
   },
   {
@@ -223,12 +285,12 @@ export const subjects: SubjectContent[] = [
     serviceType: "First-year university chemistry tutoring",
     book: "chemistry",
     figure: "HalfLife",
-    metaTitle: "University Chemistry Tutor | First Year",
+    metaTitle: "University Chemistry Tutor in Toronto",
     metaDescription:
       "First-year university chemistry tutoring online: general chemistry, introductory organic, and chemistry and math prep before first year. (437) 777-4828.",
     h1: "First-year university chemistry tutoring",
     intro:
-      "Online lessons in general and introductory organic chemistry, one-on-one or in a small group.",
+      "Online lessons in general and introductory organic chemistry for university students in Toronto and the GTA.",
     coursesHeading: "What we cover",
     courses: [
       {
@@ -269,9 +331,9 @@ export const subjects: SubjectContent[] = [
         "Using the half-life shortcut for a zero-order or second-order reaction."
     },
     related: [
-      { label: "SCH4U Chemistry", href: "/subjects/sch4u-chemistry-tutoring" },
-      { label: "MCV4U Calculus and Vectors", href: "/subjects/calculus-vectors-tutoring" },
-      { label: "Biology", href: "/subjects/biology-tutoring" }
+      { label: "University math", href: "/subjects/university-math-tutoring" },
+      { label: "University physics", href: "/subjects/university-physics-tutoring" },
+      { label: "SCH4U Chemistry", href: "/subjects/sch4u-chemistry-tutoring" }
     ]
   },
   {
@@ -281,12 +343,12 @@ export const subjects: SubjectContent[] = [
     serviceType: "Physics tutoring",
     book: "physics",
     figure: "Braking",
-    metaTitle: "Physics Tutor, Grade 11 to University",
+    metaTitle: "Online Physics Tutor in Ontario | SPH3U",
     metaDescription:
-      "Online physics tutoring and small-group physics classes for SPH3U, SPH4U and first-year university. 60 minutes a week. Call (437) 777-4828.",
+      "Online physics tutoring and small-group physics classes for Ontario students in SPH3U, SPH4U and first-year university. Call (437) 777-4828.",
     h1: "Physics tutoring for Grade 11 to first-year university",
     intro:
-      "Online lessons in SPH3U, SPH4U and first-year physics, one-on-one or in a small group.",
+      "Online lessons for Ontario students in SPH3U, SPH4U and first-year physics, one-on-one or in a small group.",
     coursesHeading: "Physics courses we tutor",
     courses: [
       {
@@ -311,6 +373,7 @@ export const subjects: SubjectContent[] = [
       },
       {
         name: "First-year university physics",
+        href: "/subjects/university-physics-tutoring",
         text: "Mechanics, waves, electricity and magnetism, with or without calculus."
       }
     ],
@@ -338,7 +401,57 @@ export const subjects: SubjectContent[] = [
         "Dropping the negative sign or leaving out the direction."
     },
     related: [
-      { label: "Math", href: "/subjects/math-tutoring" }
+      { label: "Math", href: "/subjects/math-tutoring" },
+      { label: "Grade 9 and 10 science", href: "/subjects/science-tutoring" }
+    ]
+  },
+  {
+    slug: "university-physics-tutoring",
+    name: "University physics",
+    subject: "University physics",
+    serviceType: "First-year university physics tutoring",
+    book: "physics",
+    figure: "RollingBall",
+    metaTitle: "University Physics Tutor in Toronto",
+    metaDescription:
+      "First-year university physics tutoring online for Toronto and GTA students: mechanics, waves, electricity and magnetism. Call (437) 777-4828.",
+    h1: "First-year university physics tutoring",
+    intro:
+      "Online lessons for university students in Toronto and the GTA, in physics with or without calculus.",
+    coursesHeading: "What we cover",
+    courses: [
+      { name: "Mechanics", text: "Vectors, Newton's laws, energy, momentum, torque and rotation." },
+      { name: "Waves", text: "Simple harmonic motion, sound, standing waves and interference." },
+      {
+        name: "Electricity and magnetism",
+        text: "Electric fields and potential, Gauss's law, circuits, magnetic forces and induction."
+      }
+    ],
+    question: {
+      course: "First-year physics",
+      topic: "rolling without slipping",
+      question:
+        "A solid ball starts from rest and rolls down a ramp 0.70 m high without slipping. How fast is it moving at the bottom?",
+      steps: [
+        {
+          math: "*mgh* = @f{1}{2}*mv*^{2} + @f{1}{2}*Iω*^{2}",
+          text: "The energy goes into moving and into spinning."
+        },
+        {
+          math: "*I* = @f{2}{5}*mr*^{2},  *ω* = @f{*v*}{*r*}",
+          text: "The first is for a solid sphere. The second is what “without slipping” means."
+        },
+        { math: "*mgh* = @f{1}{2}*mv*^{2} + @f{1}{5}*mv*^{2} = @f{7}{10}*mv*^{2}", text: "The radius cancels, and then so does the mass." },
+        { math: "*v*^{2} = @f{10*gh*}{7} = @f{10(9.8)(0.70)}{7} = 9.8", text: "Solve for `*v*^{2}`." },
+        { math: "*v* = 3.1 m/s", text: "Take the square root." }
+      ],
+      answer: "3.1 m/s",
+      watch: "Leaving out the spin, which gives 3.7 m/s. That is a block sliding without friction."
+    },
+    related: [
+      { label: "University math", href: "/subjects/university-math-tutoring" },
+      { label: "University chemistry", href: "/subjects/university-chemistry-tutoring" },
+      { label: "Grade 11 and 12 physics", href: "/subjects/physics-tutoring" }
     ]
   },
   {
@@ -418,12 +531,12 @@ export const subjects: SubjectContent[] = [
     serviceType: "Biology tutoring",
     book: "biology",
     figure: "Punnett",
-    metaTitle: "Biology Tutor, Grade 11 to University",
+    metaTitle: "Online Biology Tutor in Ontario | SBI3U",
     metaDescription:
-      "Online biology tutoring for SBI3U, SBI4U and first-year university: genetics, evolution, physiology and metabolism. Call (437) 777-4828.",
+      "Online biology tutoring for Ontario students in SBI3U, SBI4U and first-year university: genetics, evolution, physiology and metabolism. (437) 777-4828.",
     h1: "Biology tutoring for Grade 11 to first-year university",
     intro:
-      "Online lessons in SBI3U, SBI4U and first-year biology, one-on-one or in a small group.",
+      "Online lessons for Ontario students in SBI3U, SBI4U and first-year biology, one-on-one or in a small group.",
     coursesHeading: "Biology courses we tutor",
     courses: [
       {
@@ -480,7 +593,7 @@ export const subjects: SubjectContent[] = [
     },
     related: [
       { label: "Chemistry", href: "/subjects/chemistry-tutoring" },
-      { label: "MDM4U Data Management", href: "/subjects/data-management-tutoring" }
+      { label: "Grade 9 and 10 science", href: "/subjects/science-tutoring" }
     ]
   },
   {
@@ -554,12 +667,12 @@ export const subjects: SubjectContent[] = [
     serviceType: "Math tutoring",
     book: "math",
     figure: "Ball",
-    metaTitle: "Math Tutor, Grade 9 to University",
+    metaTitle: "Online Math Tutor in Ontario | Grade 9 to 12",
     metaDescription:
-      "Online math tutoring for MTH1W, MPM2D, MCR3U, Grade 12 math and first-year university. One-on-one or in a small group. Call (437) 777-4828.",
+      "Online math tutoring for Ontario students in MTH1W, MPM2D, MCR3U and Grade 12 math. One-on-one or in a small group. Call (437) 777-4828.",
     h1: "Math tutoring for Grade 9 to first-year university",
     intro:
-      "Online lessons from Grade 9 math to first-year calculus and linear algebra, one-on-one or in a small group.",
+      "Online lessons for Ontario students, from Grade 9 math to first-year calculus, one-on-one or in a small group.",
     coursesHeading: "Math courses we tutor",
     courses: [
       {
@@ -604,7 +717,11 @@ export const subjects: SubjectContent[] = [
         href: "/subjects/data-management-tutoring",
         text: "Counting, probability, distributions and a data project."
       },
-      { name: "First-year university math", text: "Calculus, linear algebra and statistics." }
+      {
+        name: "First-year university math",
+        href: "/subjects/university-math-tutoring",
+        text: "Calculus, linear algebra and statistics."
+      }
     ],
     question: {
       course: "MPM2D",
@@ -634,7 +751,54 @@ export const subjects: SubjectContent[] = [
         "Moving the −4 out without multiplying it by −5."
     },
     related: [
-      { label: "Computer science", href: "/subjects/computer-science-tutoring" }
+      { label: "Computer science", href: "/subjects/computer-science-tutoring" },
+      { label: "Grade 9 and 10 science", href: "/subjects/science-tutoring" }
+    ]
+  },
+  {
+    slug: "university-math-tutoring",
+    name: "University math",
+    subject: "University math",
+    serviceType: "First-year university math tutoring",
+    book: "math",
+    figure: "AreaUnder",
+    metaTitle: "University Math Tutor in Toronto | Calculus",
+    metaDescription:
+      "First-year university math tutoring online for Toronto and GTA students: calculus, linear algebra and statistics. Call (437) 777-4828.",
+    h1: "First-year university math tutoring",
+    intro:
+      "Online calculus and linear algebra lessons for university students in Toronto and the GTA, one-on-one or in a small group.",
+    coursesHeading: "What we cover",
+    courses: [
+      { name: "Calculus", text: "Limits, derivatives, integration techniques, sequences and series." },
+      { name: "Linear algebra", text: "Systems of equations, matrices, determinants, vector spaces and eigenvalues." },
+      {
+        name: "Statistics",
+        href: "/subjects/data-management-tutoring",
+        text: "Hypothesis tests, confidence intervals and regression."
+      }
+    ],
+    question: {
+      course: "First-year calculus",
+      topic: "integration by parts",
+      question: "Find the area under `*y* = *xe*^{*x*}` from `*x* = 0` to `*x* = 1`.",
+      steps: [
+        { math: "*A* = @i{0}{1}*xe*^{*x*} *dx*", text: "A product of two different kinds of function usually needs integration by parts." },
+        {
+          math: "*u* = *x*,  *dv* = *e*^{*x*} *dx*",
+          text: "Pick `*u* = *x*`, because its derivative is just 1. Then `*v* = *e*^{*x*}`."
+        },
+        { math: "*A* = *uv* − @i{}{}*v* *du*", text: "The formula for integration by parts." },
+        { math: "*A* = (1)*e*^{1} − (0)*e*^{0} − @i{0}{1}*e*^{*x*} *dx*", text: "Put the limits into `*uv*`. The second part is zero." },
+        { math: "*A* = *e* − (*e* − 1) = 1", text: "The integral that is left is `*e* − 1`." }
+      ],
+      answer: "Exactly 1",
+      watch: "Picking `*u* = *e*^{*x*}`. That leaves a harder integral."
+    },
+    related: [
+      { label: "University physics", href: "/subjects/university-physics-tutoring" },
+      { label: "University chemistry", href: "/subjects/university-chemistry-tutoring" },
+      { label: "MCV4U Calculus and Vectors", href: "/subjects/calculus-vectors-tutoring" }
     ]
   },
   {
@@ -711,10 +875,10 @@ export const subjects: SubjectContent[] = [
     figure: "OpenBox",
     metaTitle: "MCV4U Tutor | Calculus and Vectors",
     metaDescription:
-      "MCV4U tutoring online for Calculus and Vectors: limits, derivatives, optimization, lines and planes, plus first-year calculus. Call (437) 777-4828.",
+      "MCV4U tutoring online for Grade 12 Calculus and Vectors: limits, derivatives, optimization, vectors, lines and planes. Call (437) 777-4828.",
     h1: "MCV4U tutoring for Calculus and Vectors",
     intro:
-      "Online lessons for MCV4U and first-year calculus, one-on-one or in a small group.",
+      "Online lessons for Grade 12 Calculus and Vectors, one-on-one or in a small group.",
     coursesHeading: "What MCV4U covers",
     courses: [
       {
@@ -731,10 +895,6 @@ export const subjects: SubjectContent[] = [
             text: "Dot and cross products, and lines and planes in three dimensions."
           }
         ]
-      },
-      {
-        name: "First-year university calculus",
-        text: "Limits, derivatives, integrals and series."
       }
     ],
     question: {
@@ -764,6 +924,7 @@ export const subjects: SubjectContent[] = [
     },
     related: [
       { label: "MHF4U Advanced Functions", href: "/subjects/advanced-functions-tutoring" },
+      { label: "University math", href: "/subjects/university-math-tutoring" },
       { label: "SPH4U Physics", href: "/subjects/sph4u-physics-tutoring" },
       { label: "Grade 9 to 11 math", href: "/subjects/math-tutoring" }
     ]
@@ -775,7 +936,7 @@ export const subjects: SubjectContent[] = [
     serviceType: "MDM4U Data Management tutoring",
     book: "statistics",
     figure: "Committee",
-    metaTitle: "MDM4U Tutor | Data Management",
+    metaTitle: "MDM4U Tutor | Data Management and Statistics",
     metaDescription:
       "MDM4U tutoring online for Data Management: counting, probability, distributions, statistics and the final project. Call (437) 777-4828.",
     h1: "MDM4U tutoring for Data Management",
@@ -837,7 +998,7 @@ export const subjects: SubjectContent[] = [
     serviceType: "French tutoring",
     book: "french",
     figure: "Agreement",
-    metaTitle: "French Tutor | Core French, Grade 9 to 12",
+    metaTitle: "Online French Tutor in Ontario | Core French",
     metaDescription:
       "Online French tutoring for FSF1D, FSF2D, FSF3U and FSF4U Core French: conversation, grammar, reading and essays. Call (437) 777-4828.",
     h1: "Core French tutoring for Grade 9 to 12",

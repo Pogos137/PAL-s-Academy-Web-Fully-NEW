@@ -37,6 +37,34 @@ function Aspirin() {
   );
 }
 
+/** The Moon's eight phases as seen from Earth, with the Sun off to the right. */
+function Phases() {
+  const at = (deg: number) => {
+    const a = (deg * Math.PI) / 180;
+    return `${r1(120 + 86 * Math.cos(a))} ${r1(110 - 86 * Math.sin(a))}`;
+  };
+  const r = 19;
+  return (
+    <>
+      <circle cx="120" cy="110" r="15" fill="currentColor" />
+      {Array.from({ length: 8 }, (_, i) => {
+        const [x, y] = at(i * 45).split(" ").map(Number);
+        const edge = Math.cos((i * Math.PI) / 4);
+        const waxing = i < 4;
+        // The dark part: down one side of the disc, then back up the line where light meets dark.
+        const dark = `M${x} ${r1(y - r)}A${r} ${r} 0 0 ${waxing ? 0 : 1} ${x} ${r1(y + r)}A${r1(Math.abs(edge) * r)} ${r} 0 0 ${edge > 0 === waxing ? 0 : 1} ${x} ${r1(y - r)}Z`;
+        return (
+          <g key={i}>
+            {i !== 4 && <path d={dark} fill="currentColor" />}
+            <circle cx={x} cy={y} r={r} {...line} strokeWidth="3" />
+            <path d={`M${at(i * 45 + 18)}A86 86 0 0 0 ${at(i * 45 + 27)}`} {...line} strokeWidth="2.6" />
+          </g>
+        );
+      })}
+    </>
+  );
+}
+
 /** Waves spreading from two slits. */
 function Slits() {
   const arcs = Array.from({ length: 8 }, (_, i) => 20 + i * 22);
@@ -106,7 +134,10 @@ const Glyphs = ({ children, size, y }: { children: string; size: number; y: numb
   </text>
 );
 
-export const coverArt: Record<SubjectKey, () => JSX.Element> = {
+export type CoverDesign = SubjectKey | "science";
+
+export const coverArt: Record<CoverDesign, () => JSX.Element> = {
+  science: Phases,
   math: Throw,
   chemistry: Aspirin,
   physics: Slits,

@@ -1,5 +1,5 @@
 import { cloth } from "@/components/books/cloth";
-import { coverArt } from "@/components/books/CoverArt";
+import { coverArt, type CoverDesign } from "@/components/books/CoverArt";
 import type { SubjectKey } from "@/lib/courses";
 import { cn } from "@/lib/utils";
 
@@ -9,19 +9,22 @@ import { cn } from "@/lib/utils";
  */
 export default function BookCover({
   book,
+  art = book,
   title,
   line,
   ribbon = false,
   className
 }: {
   book: SubjectKey;
+  /** The drawing on the cover, when it isn't the subject's usual one. */
+  art?: CoverDesign;
   title?: string;
   /** A smaller second line under the title. */
   line?: string;
   ribbon?: boolean;
   className?: string;
 }) {
-  const Art = coverArt[book];
+  const Art = coverArt[art];
   return (
     <div aria-hidden="true" className={cn("cover", cloth[book], className)}>
       {title && (

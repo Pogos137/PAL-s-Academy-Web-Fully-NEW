@@ -40,7 +40,7 @@ export const intersections: Intersection[] = [
     metaDescription:
       "Chemistry tutoring for Toronto students in SCH3U, SCH4U and first-year university. Online lessons, one-on-one or in a small group. Call (437) 777-4828.",
     intro:
-      "Online chemistry lessons for Toronto students in SCH3U, SCH4U and first-year university, one-on-one or in a small group.",
+      "Online chemistry lessons for students in Toronto, North York, Scarborough and Etobicoke: SCH3U, SCH4U and first-year university.",
     question: {
       course: "SCH4U",
       topic: "Hess's law",
@@ -78,7 +78,7 @@ export const intersections: Intersection[] = [
     metaDescription:
       "Physics tutoring and small physics classes for Toronto students in SPH3U, SPH4U and first-year university. Online, 60 minutes a week. (437) 777-4828.",
     intro:
-      "Online physics lessons for Toronto students in SPH3U, SPH4U and first-year university. Learn one-on-one or in a physics class of three or four.",
+      "Online physics tutors for students in Toronto, Scarborough, North York and Etobicoke. SPH3U, SPH4U and first-year university, one-on-one or in a physics class of three or four.",
     question: {
       course: "SPH4U",
       topic: "a collision in two dimensions",
@@ -117,7 +117,7 @@ export const intersections: Intersection[] = [
     metaDescription:
       "Math tutoring for Toronto students: MTH1W, MPM2D, MCR3U, MHF4U, MCV4U and first-year calculus. Online, one-on-one or small group. (437) 777-4828.",
     intro:
-      "Online math lessons for Toronto students, from Grade 9 to MHF4U, MCV4U and first-year university.",
+      "Online math tutors for students in Toronto, North York, Scarborough and Etobicoke, from Grade 9 to first-year university.",
     question: {
       course: "MHF4U",
       topic: "a trig identity",
@@ -315,6 +315,98 @@ export const intersections: Intersection[] = [
         "Using `*F* = *kx*` with the block's weight. Use energy, because the spring's force isn't constant."
     },
     figure: "Spring"
+  },
+  {
+    citySlug: "vaughan",
+    city: "Vaughan",
+    subject: "math",
+    subjectSlug: "math-tutoring",
+    subjectName: "Math",
+    book: "math",
+    metaTitle: "Math Tutor in Vaughan | Grade 9 to University",
+    metaDescription:
+      "Math tutors for students in Vaughan and York Region, Grade 9 to first-year calculus. Online, one-on-one or in a small group. Call (437) 777-4828.",
+    intro:
+      "Online math tutors for students in Vaughan and York Region, from Grade 9 to first-year university.",
+    question: {
+      course: "MHF4U",
+      topic: "a polynomial inequality",
+      question: "Solve `*x*^{3} − 2*x*^{2} − 5*x* + 6 ≤ 0`.",
+      steps: [
+        {
+          math: "*f*(1) = 1 − 2 − 5 + 6 = 0",
+          text: "Try the factors of 6. This one works, so `*x* − 1` is a factor."
+        },
+        { math: "(*x* − 1)(*x*^{2} − *x* − 6) ≤ 0", text: "Divide by `*x* − 1`." },
+        { math: "(*x* − 1)(*x* − 3)(*x* + 2) ≤ 0", text: "The graph crosses the axis at 1, 3 and −2." },
+        {
+          math: "*x* ≤ −2  or  1 ≤ *x* ≤ 3",
+          text: "Test a number in each section. The graph is below the axis in these two."
+        }
+      ],
+      answer: "`*x* ≤ −2` or `1 ≤ *x* ≤ 3`",
+      watch: "Stopping at the three zeros. They only mark where the sections begin and end."
+    },
+    figure: "Inequality"
+  },
+  {
+    citySlug: "toronto",
+    city: "Toronto",
+    subject: "biology",
+    subjectSlug: "biology-tutoring",
+    subjectName: "Biology",
+    book: "biology",
+    metaTitle: "Biology Tutor in Toronto | SBI3U and SBI4U",
+    metaDescription:
+      "Online biology tutors for Toronto students in SBI3U, SBI4U and first-year biology, one-on-one or in a group of three or four. Call (437) 777-4828.",
+    intro:
+      "Online biology lessons for students in Toronto, North York, Scarborough and Etobicoke, from SBI3U to first-year university.",
+    question: {
+      course: "SBI4U",
+      topic: "transcription and translation",
+      question:
+        "A DNA template strand reads 3′-TAC GGT CTA ATT-5′. What is the mRNA, and which amino acids does it code for?",
+      steps: [
+        {
+          math: "5′-AUG CCA GAU UAA-3′",
+          text: "Pair each DNA base. RNA has U instead of T, so A pairs with U."
+        },
+        { math: "AUG = methionine", text: "This is the start codon." },
+        { math: "CCA = proline,  GAU = aspartic acid", text: "Read the rest three letters at a time." },
+        { math: "UAA = stop", text: "A stop codon ends the chain and adds no amino acid." }
+      ],
+      answer: "AUG CCA GAU UAA, which codes for Met, Pro and Asp",
+      watch: "Looking up TAC in the codon table. The table is for mRNA."
+    },
+    figure: "Codons"
+  },
+  {
+    citySlug: "mississauga",
+    city: "Mississauga",
+    subject: "biology",
+    subjectSlug: "biology-tutoring",
+    subjectName: "Biology",
+    book: "biology",
+    metaTitle: "Biology Tutor in Mississauga | SBI3U, SBI4U",
+    metaDescription:
+      "Biology tutoring for Mississauga students in Grade 11, Grade 12 and first-year university. Online, 60 minutes a week. Call (437) 777-4828.",
+    intro:
+      "Weekly online biology lessons for Mississauga students in SBI3U, SBI4U and first-year university.",
+    question: {
+      course: "SBI3U",
+      topic: "reading a pedigree",
+      question:
+        "Neither parent has a condition, but one of their daughters does. Is the allele dominant or recessive? Is it on the X chromosome?",
+      steps: [
+        { text: "A dominant allele would show in the parent who passed it on. Neither parent has the condition, so it is recessive." },
+        { text: "If it were on the X chromosome, the daughter would need one copy from each parent." },
+        { text: "Her father has only one X. If it carried the allele, he would have the condition." },
+        { text: "He doesn't, so the allele isn't on the X. Both parents are carriers." }
+      ],
+      answer: "Recessive, and not on the X chromosome",
+      watch: "Calling it sex-linked because only a daughter has it. Check her father first."
+    },
+    figure: "Pedigree"
   }
 ];
 

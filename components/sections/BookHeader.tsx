@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import BookCover from "@/components/books/BookCover";
+import type { CoverDesign } from "@/components/books/CoverArt";
 import { ContactButtons } from "@/components/sections/CallToAction";
 import Breadcrumbs from "@/components/ui/Breadcrumbs";
 import type { SubjectKey } from "@/lib/courses";
@@ -14,6 +15,7 @@ export default function BookHeader({
   heading,
   intro,
   book,
+  art,
   title,
   line
 }: {
@@ -21,6 +23,7 @@ export default function BookHeader({
   heading: ReactNode;
   intro: ReactNode;
   book: SubjectKey;
+  art?: CoverDesign;
   title: string;
   line?: string;
 }) {
@@ -34,7 +37,7 @@ export default function BookHeader({
           <ContactButtons className="mt-8" />
         </div>
         <div className="h-[13.5rem] overflow-hidden pr-4 pt-4 lg:h-auto lg:overflow-visible lg:p-0">
-          <BookCover book={book} title={title} line={line} ribbon className="mx-auto w-[16rem] lg:w-full" />
+          <BookCover book={book} art={art} title={title} line={line} ribbon className="mx-auto w-[16rem] lg:w-full" />
         </div>
       </div>
     </section>

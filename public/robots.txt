@@ -5,8 +5,7 @@ Disallow: /portal
 Disallow: /auth
 Disallow: /api
 
-# AI answer-engine crawlers — explicitly allowed to maximise citation in
-# AI Overviews, ChatGPT, Perplexity, and Claude answers about GTA tutoring.
+# AI search crawlers are allowed too.
 User-agent: GPTBot
 Allow: /
 

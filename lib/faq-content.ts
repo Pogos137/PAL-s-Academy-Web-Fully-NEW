@@ -42,7 +42,7 @@ export const faqs: Faq[] = [
   {
     id: "university",
     q: "Do you tutor university students?",
-    a: "Yes, in first-year courses: calculus, linear algebra, statistics, chemistry, physics, biology and programming."
+    a: "Yes, in first-year [calculus and linear algebra](/subjects/university-math-tutoring), statistics, [chemistry](/subjects/university-chemistry-tutoring), [physics](/subjects/university-physics-tutoring), biology and programming."
   },
   {
     id: "setup",

@@ -20,7 +20,7 @@ export default function WorkedQuestion({
   return (
     <section className="section">
       <div className="wrap">
-        <h2 className="h2">Worked example: {renderParagraph(question.topic)}</h2>
+        <h2 className="h2">Worked example: {renderParagraph(question.topic.replace(/^(an?|the) /, "$1\u00a0"))}</h2>
         <OpenBook
           className="mt-9 md:mb-10"
           left={

@@ -313,9 +313,80 @@ function HalfLife() {
   );
 }
 
+/* Science: a Bohr-Rutherford diagram of magnesium to complete, with the first shell done. */
+function BohrRutherford() {
+  return (
+    <Figure h={392} label="An unfinished Bohr-Rutherford diagram of magnesium. The first of its three shells has 2 electrons. The protons, the neutrons and the other two shells are question marks.">
+      {[82, 128, 174].map((r) => <circle key={r} cx="260" cy="196" r={r} fill="none" stroke={INK} strokeWidth="2.5" />)}
+      <circle cx="260" cy="114" r="8.5" fill={INK} />
+      <circle cx="260" cy="278" r="8.5" fill={INK} />
+      <circle cx="260" cy="196" r="46" fill="#ECE5D6" stroke={INK} strokeWidth="3" />
+      <g textAnchor="middle" fontWeight="700" fontSize="20">
+        <text x="260" y="190"><tspan fill={CLAY}>?</tspan><Formula> p^+</Formula></text>
+        <text x="260" y="215"><tspan fill={CLAY}>?</tspan><Formula> n^0</Formula></text>
+        {[388, 434].map((x) => (
+          <g key={x}>
+            <circle cx={x} cy="196" r="16" fill="#FFFDF9" />
+            <text x={x} y="204" fontSize="24" fill={CLAY}>?</text>
+          </g>
+        ))}
+      </g>
+      <text x="16" y="34" fontWeight="700" fontSize="26">Mg</text>
+    </Figure>
+  );
+}
+
+/* University math: y = xeˣ. The area from 0 to 1 turns out to equal the dashed 1 by 1 square. */
+function AreaUnder() {
+  const f = (x: number) => x * Math.exp(x);
+  const X = (x: number) => 66 + x * 356;
+  const Y = (y: number) => 336 - y * 98;
+  return (
+    <Figure label="The curve y equals x times e to the x, with the area under it shaded from 0 to 1. A dashed square, 1 by 1, is drawn for scale.">
+      <path d={`${plot(f, 0, 1, X, Y)}V336Z`} fill={CLAY} opacity="0.26" />
+      <Axes d="M66 14V336H506" />
+      <Guide d={`M66 ${Y(1)}H${X(1)}`} />
+      <Curve d={plot(f, 0, 1.1, X, Y)} />
+      <path d={`M${X(1)} ${Y(f(1))}V336`} stroke={CLAY} strokeWidth="4.5" />
+      <text x={X(0.76)} y={Y(0.42)} textAnchor="middle" fontWeight="700" fontSize="22">A = ?</text>
+      <text x={X(0.78)} y={Y(2.3)} textAnchor="end" fontWeight="700"><Formula>y = xe^x</Formula></text>
+      <text x="54" y={Y(1) + 6} textAnchor="end">1</text>
+      <text x={X(0)} y="362" textAnchor="middle">0</text>
+      <text x={X(1)} y="362" textAnchor="middle">1</text>
+      <text x={X(0.02) + 6} y={Y(1) - 10}>1 by 1 square</text>
+    </Figure>
+  );
+}
+
+/* University physics: the ball at the top of the ramp, and rolling along the floor. */
+function RollingBall() {
+  const ball = (x: number, y: number, turn: number) => (
+    <g transform={`rotate(${turn} ${x} ${y})`}>
+      <circle cx={x} cy={y} r="30" fill="#FFFDF9" stroke={INK} strokeWidth="3.5" />
+      <path d={`M${x} ${y}V${y - 30}`} stroke={INK} strokeWidth="3.5" />
+      <circle cx={x} cy={y} r="4.5" fill={INK} />
+    </g>
+  );
+  return (
+    <Figure h={326} label="A ball at the top of a ramp 0.70 metres high, and the same ball rolling along the floor at the bottom.">
+      <path d="M86 92L336 290H86Z" fill="#ECE5D6" stroke={INK} strokeWidth="3" />
+      <path d="M20 290H506" stroke={INK} strokeWidth="4" />
+      {ball(134, 91, 0)}
+      <path d="M150 45A48 48 0 0 1 181 80" fill="none" stroke={INK} strokeWidth="3" />
+      <path d="M184 92L174 78L189 75Z" fill={INK} />
+      {ball(388, 258, 130)}
+      <Arrow from={[428, 258]} to={[502, 258]} color={CLAY} width={5.5} />
+      <text x="464" y="236" textAnchor="middle" fontWeight="700" fill={CLAY}>v = ?</text>
+      <path d="M58 92V288M48 92H68M48 288H68" fill="none" stroke={INK} strokeWidth="2.5" />
+      <text x="38" y="190" textAnchor="middle" transform="rotate(-90 38 190)">0.70 m</text>
+      <text x="196" y="66">starts at rest</text>
+    </Figure>
+  );
+}
+
 export const subjectFigures = {
   LimitingReagent, Titration, Braking, FlatCurve, Punnett, ElectronTransport, Ball, OpenBox, LogEquation,
-  Committee, Trace, Agreement, HalfLife
+  Committee, Trace, Agreement, HalfLife, BohrRutherford, AreaUnder, RollingBall
 };
 
 export type SubjectFigure = keyof typeof subjectFigures;

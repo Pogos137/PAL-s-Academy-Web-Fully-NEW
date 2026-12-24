@@ -235,12 +235,16 @@
 }
 .skip-link:focus { top: 0; }
 
-/* Stacked fractions and roots in the worked questions. */
+/* Stacked fractions, roots and integrals in the worked questions. */
 .frac { display: inline-flex; flex-direction: column; vertical-align: middle; text-align: center; line-height: 1.15; margin: 0 0.15em; }
 .frac > span:first-child { border-bottom: 1.5px solid currentColor; padding: 0 0.25em 0.1em; }
 .frac > span:last-child { padding: 0.1em 0.25em 0; }
 .root { display: inline-flex; align-items: stretch; }
 .root > span:last-child { border-top: 1.5px solid currentColor; padding: 0.02em 0.15em 0; }
+.integral { display: inline-flex; vertical-align: middle; margin-right: 0.12em; }
+.integral > svg { height: 2em; width: auto; }
+.integral > svg + span { display: flex; flex-direction: column; justify-content: space-between; font-size: 0.68em; line-height: 1; padding: 0.05em 0; }
+.integral > svg + span > span:last-child { margin-left: -0.45em; }
 
 @media (prefers-reduced-motion: no-preference) {
   html { scroll-behavior: smooth; }

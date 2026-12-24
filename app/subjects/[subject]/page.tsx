@@ -103,6 +103,7 @@ export default function SubjectPage({ params }: { params: Params }) {
         heading={renderParagraph(s.h1)}
         intro={renderParagraph(s.intro)}
         book={s.book}
+        art={s.art}
         title={code ?? s.name}
         line={course}
       />

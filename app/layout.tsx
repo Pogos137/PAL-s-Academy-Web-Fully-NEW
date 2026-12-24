@@ -6,13 +6,13 @@ import { sans } from "@/lib/fonts";
 import { OG_IMAGE } from "@/lib/seo";
 import { SITE_URL, siteUrl } from "@/lib/utils";
 
-// The homepage targets the brand and the GTA as a whole. "<Subject> tutoring"
+// The homepage targets our own name first, and the GTA as a whole. "<Subject> tutoring"
 // belongs to /subjects/<subject>, and "<subject> tutoring in <city>" belongs to
 // /tutoring/<city>/<subject>. When this title chased those terms too, it competed
 // with its own pages and none of them ranked.
-const TITLE = "High School & University Tutoring in the GTA | PAL's Academy";
+const TITLE = "PAL's Academy | High School & University Tutoring in the GTA";
 const DESCRIPTION =
-  "Online tutoring for Grade 9 to 12 and first-year university in the GTA. Math, sciences, French and computer science. Call (437) 777-4828.";
+  "PAL's Academy is a tutoring agency for Toronto and GTA students, Grade 9 to first-year university. Math, science, French and more. (437) 777-4828.";
 
 export const viewport: Viewport = {
   themeColor: "#F7F4ED",
@@ -75,8 +75,9 @@ const organization = {
       address: { "@type": "PostalAddress", addressLocality: "Toronto", addressRegion: "ON", addressCountry: "CA" },
       areaServed: ["Toronto", "Mississauga", "Vaughan", "Markham", "Brampton"].map((name) => ({ "@type": "City", name })),
       knowsAbout: [
-        "Mathematics", "Chemistry", "Physics", "Biology", "French", "Computer science",
-        "MHF4U", "MCV4U", "MDM4U", "SCH4U", "SPH4U", "SBI4U", "First-year university chemistry"
+        "Mathematics", "Science", "Chemistry", "Physics", "Biology", "Statistics", "French", "Computer science",
+        "MTH1W", "SNC1W", "SNC2D", "MHF4U", "MCV4U", "MDM4U", "SCH4U", "SPH4U", "SBI4U",
+        "First-year university math", "First-year university chemistry", "First-year university physics"
       ],
       contactPoint: {
         "@type": "ContactPoint",

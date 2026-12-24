@@ -14,12 +14,15 @@ const cols = [
     title: "Subjects",
     links: [
       { href: "/subjects/math-tutoring", label: "Math" },
+      { href: "/subjects/science-tutoring", label: "Science, Grade 9 and 10" },
       { href: "/subjects/chemistry-tutoring", label: "Chemistry" },
       { href: "/subjects/physics-tutoring", label: "Physics" },
       { href: "/subjects/biology-tutoring", label: "Biology" },
       { href: "/subjects/french-tutoring", label: "French" },
       { href: "/subjects/computer-science-tutoring", label: "Computer science" },
-      { href: "/subjects/university-chemistry-tutoring", label: "University chemistry" }
+      { href: "/subjects/university-math-tutoring", label: "University math" },
+      { href: "/subjects/university-chemistry-tutoring", label: "University chemistry" },
+      { href: "/subjects/university-physics-tutoring", label: "University physics" }
     ]
   },
   {
@@ -54,9 +57,12 @@ const cities = [
   { href: "/tutoring/toronto/math", label: "Math tutoring in Toronto" },
   { href: "/tutoring/toronto/chemistry", label: "Chemistry tutoring in Toronto" },
   { href: "/tutoring/toronto/physics", label: "Physics tutoring in Toronto" },
+  { href: "/tutoring/toronto/biology", label: "Biology tutoring in Toronto" },
   { href: "/tutoring/mississauga/math", label: "Math tutoring in Mississauga" },
   { href: "/tutoring/mississauga/chemistry", label: "Chemistry tutoring in Mississauga" },
   { href: "/tutoring/mississauga/physics", label: "Physics tutoring in Mississauga" },
+  { href: "/tutoring/mississauga/biology", label: "Biology tutoring in Mississauga" },
+  { href: "/tutoring/vaughan/math", label: "Math tutoring in Vaughan" },
   { href: "/tutoring/vaughan/physics", label: "Physics tutoring in Vaughan" },
   { href: "/tutoring/markham/chemistry", label: "Chemistry tutoring in Markham" }
 ];
@@ -68,7 +74,7 @@ export default function Footer() {
         <div className="sm:col-span-2 lg:col-span-1">
           <Wordmark onDark className="h-9" />
           <p className="mt-5 max-w-[19rem] text-ink-300">
-            Online tutoring for students in Toronto and across the GTA, Grade 9 to first-year university.
+            Online tutoring for students in Toronto and across the GTA, Grade 9 to <span className="whitespace-nowrap">first-year</span> university.
           </p>
           <p className="mt-6">
             <PhoneLink className="text-2xl font-bold hover:text-clay-300" />

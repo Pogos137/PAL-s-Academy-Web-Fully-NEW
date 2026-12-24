@@ -6,6 +6,7 @@ import { cn } from "@/lib/utils";
  * Sets a short equation without a math library. The markup is:
  *   ^{2}  superscript      _{a}  subscript      *x*  italic variable
  *   @f{top}{bottom}  fraction      @r{x}  square root
+ *   @i{0}{1}  integral from 0 to 1, or @i{}{} for one without limits
  * Two or more spaces separate two statements on one line.
  *
  * Inline equations never break. With `wrap`, a long one can continue on a second
@@ -79,6 +80,26 @@ function parse(src: string): ReactNode[] {
           <span>{parse(top)}</span>
           <span className="sr-only"> over </span>
           <span>{parse(bottom)}</span>
+        </span>
+      );
+      i = end;
+    } else if (two === "@i") {
+      const [low, mid] = group(i + 2);
+      const [high, end] = group(mid);
+      push(
+        <span key={i} className="integral">
+          <span className="sr-only">{low ? `the integral from ${low} to ${high} of ` : "the integral of "}</span>
+          <svg viewBox="0 0 22 50" aria-hidden="true">
+            <path d="M18.6 6.4C17.8 1.4 12.7 1.6 11.9 9.6L9.1 40.6C8.4 48.4 4.1 48.6 3.3 43.8" fill="none" stroke="currentColor" strokeWidth="2.1" strokeLinecap="round" />
+            <circle cx="18" cy="6.9" r="1.9" fill="currentColor" />
+            <circle cx="3.9" cy="43.3" r="1.9" fill="currentColor" />
+          </svg>
+          {low && (
+            <span aria-hidden="true">
+              <span>{parse(high)}</span>
+              <span>{parse(low)}</span>
+            </span>
+          )}
         </span>
       );
       i = end;

@@ -2,10 +2,12 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import BookStack from "@/components/books/BookStack";
+import { cityFigures } from "@/components/figures/cities";
 import CallToAction, { ContactButtons } from "@/components/sections/CallToAction";
+import WorkedQuestion from "@/components/sections/WorkedQuestion";
 import JsonLd from "@/components/seo/JsonLd";
 import { curly, renderParagraph } from "@/components/ui/InlineLinks";
-import { subjects } from "@/lib/courses";
+import { SCIENCE_HREF, subjects } from "@/lib/courses";
 import { intersectionPath, intersectionsForCity } from "@/lib/intersections-content";
 import { getLocation, locationSlugs, type Area, type SchoolList } from "@/lib/locations-content";
 import { breadcrumbNode, graph, serviceNode } from "@/lib/schema";
@@ -32,23 +34,26 @@ function localLinks(slug: string) {
 
 function Courses({ slug, city }: { slug: string; city: string }) {
   const local = localLinks(slug);
+  // Grade 9 and 10 science is in the chemistry book, but gets a line of its own here.
+  const rows = subjects.flatMap((s) => {
+    const courses = s.courses.filter((c) => c.href !== SCIENCE_HREF);
+    const row = { name: local[s.key] ? `${s.name} in ${city}` : s.name, href: local[s.key] ?? s.href, courses };
+    const science = s.courses.filter((c) => c.href === SCIENCE_HREF);
+    return science.length ? [{ name: "Science", href: SCIENCE_HREF, courses: science }, row] : [row];
+  });
   return (
     <ul>
-      {subjects.map((s) => {
-        const codes = s.courses.flatMap((c) => c.code ?? []).join(", ");
-        const firstYear = s.courses.some((c) => !c.code);
-        return (
-          <li key={s.key} className="grid gap-x-8 gap-y-0.5 border-t border-ink-300 py-3.5 first:border-0 first:pt-0 sm:grid-cols-[minmax(0,5fr)_minmax(0,8fr)]">
-            <Link href={local[s.key] ?? s.href} className="link justify-self-start text-lg leading-snug">
-              {local[s.key] ? `${s.name} in ${city}` : s.name}
-            </Link>
-            <span className="text-ink-700">
-              {codes}
-              {firstYear && " and first year"}
-            </span>
-          </li>
-        );
-      })}
+      {rows.map((r) => (
+        <li key={r.href} className="grid gap-x-8 gap-y-0.5 border-t border-ink-300 py-3.5 first:border-0 first:pt-0 sm:grid-cols-[minmax(0,5fr)_minmax(0,8fr)]">
+          <Link href={r.href} className="link justify-self-start text-lg leading-snug">
+            {r.name}
+          </Link>
+          <span className="text-ink-700">
+            {r.courses.flatMap((c) => c.code ?? []).join(", ")}
+            {r.courses.some((c) => !c.code) && " and first year"}
+          </span>
+        </li>
+      ))}
     </ul>
   );
 }
@@ -93,6 +98,7 @@ export default function CityPage({ params }: { params: Params }) {
   if (!l) notFound();
 
   const path = `/tutoring/${l.slug}`;
+  const Figure = cityFigures[l.figure];
 
   return (
     <>
@@ -121,8 +127,10 @@ export default function CityPage({ params }: { params: Params }) {
         </div>
       </section>
 
-      <section className="section">
-        <div className="wrap grid gap-x-16 gap-y-8 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
+      <WorkedQuestion question={l.question} figure={<Figure />} links={[l.related]} />
+
+      <section className="wrap pb-16 sm:pb-20 lg:pb-24">
+        <div className="grid gap-x-16 gap-y-8 border-t border-ink-300 pt-16 sm:pt-20 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:pt-24">
           <div>
             <h2 className="h2">{l.city} schools</h2>
             <p className="mt-4 max-w-md text-lg text-ink-700">
