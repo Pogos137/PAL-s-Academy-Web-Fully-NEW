@@ -25,6 +25,18 @@ export const metadata: Metadata = {
   title: { default: TITLE, template: "%s | PAL's Academy" },
   description: DESCRIPTION,
   authors: [{ name: "PAL's Academy" }],
+  applicationName: "PAL's Academy",
+  // These files live in public/ so their addresses never change. Google Search can't read
+  // SVG icons and asks for one larger than 48x48, so it gets icon-192.png: the square logo,
+  // which still looks right cut to a circle. Browser tabs use the SVG or the .ico.
+  icons: {
+    icon: [
+      { url: "/favicon.ico", type: "image/x-icon", sizes: "16x16 32x32 48x48" },
+      { url: "/icon-192.png", type: "image/png", sizes: "192x192" },
+      { url: "/icon.svg", type: "image/svg+xml", sizes: "any" }
+    ],
+    apple: { url: "/apple-icon.png", type: "image/png", sizes: "180x180" }
+  },
   openGraph: {
     type: "website",
     title: TITLE,
