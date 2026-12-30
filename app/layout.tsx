@@ -96,8 +96,7 @@ const organization = {
         contactType: "customer service",
         telephone: "+14377774828",
         email: "palseduacademy@gmail.com",
-        areaServed: "CA",
-        availableLanguage: "English"
+        areaServed: "CA"
       },
       hasOfferCatalog: {
         "@type": "OfferCatalog",

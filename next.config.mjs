@@ -18,12 +18,13 @@ const nextConfig = {
       { source: "/tutoring/scarborough", destination: "/tutoring/toronto", permanent: true },
       { source: "/tutoring/etobicoke", destination: "/tutoring/toronto", permanent: true },
       // Pages removed in December 2026. Each address goes straight to the closest page
-      // we still have, never to another redirect.
+      // we still have, never to another redirect. Pages about things we don't offer (English,
+      // university admissions) are left out on purpose: they answer 404, so search engines
+      // drop them instead of keeping the old text.
       { source: "/tutoring", destination: "/", permanent: true },
       { source: "/booking", destination: "/contact", permanent: true },
       { source: "/how-it-works", destination: "/about", permanent: true },
       { source: "/testimonials", destination: "/about", permanent: true },
-      { source: "/subjects/english-tutoring", destination: "/subjects", permanent: true },
       { source: "/blog", destination: "/subjects", permanent: true },
       { source: "/blog/how-to-study-for-sch4u-chemistry", destination: "/subjects/sch4u-chemistry-tutoring", permanent: true },
       { source: "/blog/sch4u-vs-sph4u-which-is-harder", destination: "/subjects/sch4u-chemistry-tutoring", permanent: true },
@@ -34,7 +35,7 @@ const nextConfig = {
       { source: "/blog/first-year-university-science-is-different", destination: "/subjects/university-chemistry-tutoring", permanent: true },
       { source: "/blog/online-tutoring-setup", destination: "/faq", permanent: true },
       { source: "/blog/does-online-tutoring-actually-work", destination: "/faq", permanent: true },
-      { source: "/blog/:slug", destination: "/subjects", permanent: true },
+      { source: "/blog/why-grade-12-marks-drop", destination: "/subjects", permanent: true },
       // The share image used to be drawn on request at /og.
       { source: "/og", destination: "/og.png", permanent: true }
     ];
