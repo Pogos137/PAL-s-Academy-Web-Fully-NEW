@@ -275,7 +275,8 @@ export const subjects: SubjectContent[] = [
     related: [
       { label: "Grade 11 and university chemistry", href: "/subjects/chemistry-tutoring" },
       { label: "SPH4U Physics", href: "/subjects/sph4u-physics-tutoring" },
-      { label: "SBI4U Biology", href: "/subjects/sbi4u-biology-tutoring" }
+      { label: "SBI4U Biology", href: "/subjects/sbi4u-biology-tutoring" },
+      { label: "SCH4U, SPH4U and SBI4U compared", href: "/subjects/sch4u-vs-sph4u-vs-sbi4u" }
     ]
   },
   {
@@ -521,7 +522,8 @@ export const subjects: SubjectContent[] = [
     related: [
       { label: "Grade 11 and university physics", href: "/subjects/physics-tutoring" },
       { label: "MCV4U Calculus and Vectors", href: "/subjects/calculus-vectors-tutoring" },
-      { label: "SCH4U Chemistry", href: "/subjects/sch4u-chemistry-tutoring" }
+      { label: "SCH4U Chemistry", href: "/subjects/sch4u-chemistry-tutoring" },
+      { label: "SCH4U, SPH4U and SBI4U compared", href: "/subjects/sch4u-vs-sph4u-vs-sbi4u" }
     ]
   },
   {
@@ -657,7 +659,8 @@ export const subjects: SubjectContent[] = [
     related: [
       { label: "Grade 11 and university biology", href: "/subjects/biology-tutoring" },
       { label: "SCH4U Chemistry", href: "/subjects/sch4u-chemistry-tutoring" },
-      { label: "MDM4U Data Management", href: "/subjects/data-management-tutoring" }
+      { label: "MDM4U Data Management", href: "/subjects/data-management-tutoring" },
+      { label: "SCH4U, SPH4U and SBI4U compared", href: "/subjects/sch4u-vs-sph4u-vs-sbi4u" }
     ]
   },
   {

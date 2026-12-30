@@ -27,7 +27,7 @@ const nextConfig = {
       { source: "/testimonials", destination: "/about", permanent: true },
       { source: "/blog", destination: "/subjects", permanent: true },
       { source: "/blog/how-to-study-for-sch4u-chemistry", destination: "/subjects/sch4u-chemistry-tutoring", permanent: true },
-      { source: "/blog/sch4u-vs-sph4u-which-is-harder", destination: "/subjects/sch4u-chemistry-tutoring", permanent: true },
+      { source: "/blog/sch4u-vs-sph4u-which-is-harder", destination: "/subjects/sch4u-vs-sph4u-vs-sbi4u", permanent: true },
       { source: "/blog/sph4u-physics-study-guide", destination: "/subjects/sph4u-physics-tutoring", permanent: true },
       { source: "/blog/sbi4u-biology-study-guide", destination: "/subjects/sbi4u-biology-tutoring", permanent: true },
       { source: "/blog/mhf4u-advanced-functions-study-guide", destination: "/subjects/advanced-functions-tutoring", permanent: true },
